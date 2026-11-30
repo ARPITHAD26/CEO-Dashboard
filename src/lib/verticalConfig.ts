@@ -61,7 +61,7 @@ export const VERTICAL_CONFIGS: Record<Role, VerticalMetadata> = {
   },
   'BD Head': {
     role: 'BD Head',
-    verticalName: 'Business Development & Tenders',
+    verticalName: 'Business Development & Leads',
     color: 'indigo',
     accentBg: 'bg-indigo-500/10',
     borderColor: 'border-indigo-500/30',

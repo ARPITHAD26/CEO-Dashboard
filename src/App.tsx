@@ -348,7 +348,7 @@ export default function App() {
                 }`}
               >
                 <Globe className={`w-4 h-4 ${activeTab === 'BD Head' ? 'text-sky-400' : 'text-sky-400/70'}`} />
-                <span>BD Client &amp; Tenders</span>
+                <span>BD Client</span>
               </button>
             )}
 
@@ -513,7 +513,7 @@ export default function App() {
                 {activeTab === 'CEO' && 'Strategic CEO Executive Dashboard'}
                 {activeTab === 'Procurement Head' && 'Procurement, Vendor & Asset Portal'}
                 {activeTab === 'Finance Head' && 'Enterprise Budgeting, Expenses & Payroll Control'}
-                {activeTab === 'BD Head' && 'Business Development, Tender Tracker & Leads Cockpit'}
+                {activeTab === 'BD Head' && 'Business Development & Leads Cockpit'}
                 {activeTab === 'HR Head' && 'Workforce Directory, Leaves & Disciplinary logs'}
                 {activeTab === 'Operations Head' && 'Sites, Complaints & SLA Incidents Desk'}
                 {activeTab === 'Training Head' && 'Compliance Training Programs & Competency Scoreboard'}

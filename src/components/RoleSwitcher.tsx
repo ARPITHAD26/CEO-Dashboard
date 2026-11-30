@@ -12,7 +12,7 @@ const ROLES_INFO: Record<Role, { name: string; desc: string; color: string }> = 
   Admin: { name: 'Master System Admin', desc: 'Full Security Control Access', color: 'from-indigo-500 to-purple-600' },
   'Procurement Head': { name: 'Procurement Head', desc: 'SLA Assets & Partner Vendors', color: 'from-cyan-500 to-blue-600' },
   'Finance Head': { name: 'Finance Head', desc: 'Invoices, Payroll & Budgets', color: 'from-emerald-500 to-teal-600' },
-  'BD Head': { name: 'Business Development Head', desc: 'Corporate Leads & Active Tenders', color: 'from-sky-400 to-sky-600' },
+  'BD Head': { name: 'Business Development Head', desc: 'Corporate Leads & Active Pipeline', color: 'from-sky-400 to-sky-600' },
   'HR Head': { name: 'Human Resources Head', desc: 'Roster, Attendance & Leaves', color: 'from-amber-500 to-orange-600' },
   'Operations Head': { name: 'Operations Head', desc: 'Sites, Complaints & Alerts', color: 'from-sky-500 to-sky-600' },
   'Training Head': { name: 'Training & Development Head', desc: 'Programs, Grades & Expiries', color: 'from-fuchsia-500 to-pink-600' },

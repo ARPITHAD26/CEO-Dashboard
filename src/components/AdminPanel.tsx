@@ -462,7 +462,7 @@ export default function AdminPanel({ onUpdateState, currentUserEmail }: AdminPan
                   <option value="HR Head">HR Head (Roster, Biometrics, Leaves &amp; Cases)</option>
                   <option value="Operations Head">Operations Head (Sites, Audits &amp; Incidents)</option>
                   <option value="Procurement Head">Procurement Head (PRs, POs &amp; Vendors)</option>
-                  <option value="BD Head">BD Head (Sales Pipeline, Leads &amp; Tenders)</option>
+                  <option value="BD Head">BD Head (Sales Pipeline &amp; Leads)</option>
                   <option value="Training Head">Training Head (Programs &amp; Drills)</option>
                   <option value="IT Head">IT Head (Applications, VPS &amp; Tickets)</option>
                   <option value="CEO">CEO (Executive Cockpit &amp; Metrics)</option>
