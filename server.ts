@@ -144,6 +144,44 @@ app.get("/api/db/status", async (_req, res) => {
 app.get("/api/db/state", async (_req, res) => {
   try {
     const dbInstance = await initMongoDB();
+    if (dbInstance) {
+      // Existing DB path – fetch from MongoDB (unchanged)
+      const collections = [
+        "purchaseRequests", "vendors", "invoices", "expenses",
+        "leads", "clients", "employees", "attendance", "leaves",
+        "disciplinaryCases", "sites", "complaints", "incidents",
+        "trainings", "tdSessions", "tasks", "auditLogs", "notifications", "alerts",
+        "itApplications", "itServerNodes", "itTickets", "itSecurityChecks",
+        "itBottlenecks", "itVendorCommitments", "itWeeklyReports", "itProjects", "itTasks"
+      ];
+      const state = {};
+      for (const colName of collections) {
+        const items = await dbInstance.collection(colName).find({}).toArray();
+        state[colName] = items.map((doc: any) => {
+          const { _id, ...rest } = doc;
+          return { ...rest, id: rest.id || String(_id) };
+        });
+      }
+      return res.json({ success: true, data: state });
+    } else {
+      // Fallback – read from local JSON file if it exists
+      const fallbackPath = path.join(process.cwd(), "state.json");
+      try {
+        const raw = await fs.readFile(fallbackPath, "utf-8");
+        const data = JSON.parse(raw);
+        return res.json({ success: true, data });
+      } catch (e) {
+        // No fallback file – return empty state
+        return res.json({ success: true, data: {} });
+      }
+    }
+  } catch (err: any) {
+    console.error("MongoDB fetch error:", err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+  try {
+    const dbInstance = await initMongoDB();
     if (!dbInstance) {
       return res.status(503).json({ error: "MongoDB not connected" });
     }
