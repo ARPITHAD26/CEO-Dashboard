@@ -84,26 +84,20 @@ const COLLECTIONS = {
 };
 
 // Check if MongoDB is connected via the server API
-let isMongoAvailable: boolean | null = null;
-
+// Re-checks on every call so that starting MongoDB after deploy is picked up automatically.
 export async function checkDatabaseEngine(): Promise<'MongoDB' | 'Firestore'> {
-  if (isMongoAvailable !== null) {
-    return isMongoAvailable ? 'MongoDB' : 'Firestore';
-  }
   try {
-    const res = await fetch('/api/db/status');
+    const res = await fetch('/api/db/status', { cache: 'no-store' });
     if (res.ok) {
       const json = await res.json();
-      isMongoAvailable = json.connected === true;
-      if (isMongoAvailable) {
+      if (json.connected === true) {
         console.log('[Data Storage] Using VPS MongoDB Database backend.');
         return 'MongoDB';
       }
     }
-  } catch {
-    isMongoAvailable = false;
+  } catch (err) {
+    console.warn('[Data Storage] MongoDB status check failed:', (err as Error).message);
   }
-  isMongoAvailable = false;
   console.log('[Data Storage] Using Firebase Firestore Database backend.');
   return 'Firestore';
 }
