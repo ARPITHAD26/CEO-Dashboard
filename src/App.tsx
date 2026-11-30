@@ -423,7 +423,7 @@ export default function App() {
             )}
 
             {/* Nav item Government Tender Module: Separate Dedicated Command Panel */}
-            {(isFullAccessUser || currentUser.role === 'Procurement Head' || currentUser.role === 'BD Head') && (
+            {(isFullAccessUser || currentUser.role === 'Procurement Head') && (
               <button
                 onClick={() => selectTab('Government Tenders')}
                 className={`w-full text-left px-3.5 py-2 rounded-xl transition flex items-center gap-3 text-xs font-semibold ${activeTab === 'Government Tenders' ? 'font-bold' : 'hover:bg-[#161B2A]/60 text-slate-400'
@@ -439,7 +439,7 @@ export default function App() {
             )}
 
             {/* Private tenders have a separate register and lifecycle from public bids */}
-            {(isFullAccessUser || currentUser.role === 'Procurement Head' || currentUser.role === 'BD Head' || currentUser.role === 'Private Tenders') && (
+            {(isFullAccessUser || currentUser.role === 'Procurement Head' || currentUser.role === 'Private Tenders') && (
               <button
                 onClick={() => selectTab('Private Tenders')}
                 className={`w-full text-left px-3.5 py-2 rounded-xl transition flex items-center gap-3 text-xs font-semibold ${activeTab === 'Private Tenders' ? 'font-bold' : 'hover:bg-[#161B2A]/60 text-slate-400'
