@@ -4,9 +4,8 @@ import { logAuditEntry, saveState } from '../data/store';
 import { 
   ShoppingBag, Sliders, PlusCircle, CheckCircle, Trash2, 
   Edit2, Download, AlertTriangle, FileText, UserCheck, RefreshCw,
-  Briefcase, Boxes, CheckSquare, Layers, Search
+  Boxes, CheckSquare, Layers, Search
 } from 'lucide-react';
-import { TenderManagementView } from './TenderManagementView';
 import { StoresAndInventoryView } from './StoresAndInventoryView';
 import { ProcurementTeamTaskView } from './ProcurementTeamTaskView';
 
@@ -27,8 +26,7 @@ export default function ProcurementView({
   subRoleName,
   currentRole = 'Procurement Head'
 }: ProcurementViewProps) {
-  const allTabs: { id: 'tenders' | 'requests' | 'stores' | 'teamtasks' | 'vendors' | 'tasks'; label: string; icon: any }[] = [
-    { id: 'tenders', label: 'Tender Lifecycle & Bids', icon: Briefcase },
+  const allTabs: { id: 'requests' | 'stores' | 'teamtasks' | 'vendors' | 'tasks'; label: string; icon: any }[] = [
     { id: 'requests', label: 'Purchase Indents & 3-Way Match', icon: ShoppingBag },
     { id: 'stores', label: 'Stores & Material Ledger', icon: Boxes },
     { id: 'teamtasks', label: 'Team Daily Tasks & EOD', icon: CheckSquare },
@@ -40,7 +38,7 @@ export default function ProcurementView({
     ? allTabs.filter(t => allowedSubViews.includes(t.id))
     : allTabs;
 
-  const defaultTab = availableTabs.length > 0 ? availableTabs[0].id : 'tenders';
+  const defaultTab = availableTabs.length > 0 ? availableTabs[0].id : 'requests';
 
   const [prForm, setPrForm] = useState<Partial<PurchaseRequest>>({
     request_no: '', item: '', quantity: 1, estimated_cost: 0, vendor_id: '', amc_status: 'None', remarks: ''
@@ -50,7 +48,7 @@ export default function ProcurementView({
   });
   const [editingPrId, setEditingPrId] = useState<string | null>(null);
   const [editingVendorId, setEditingVendorId] = useState<string | null>(null);
-  const [activeSubTab, setActiveSubTab] = useState<'tenders' | 'requests' | 'stores' | 'teamtasks' | 'vendors' | 'tasks'>(defaultTab);
+  const [activeSubTab, setActiveSubTab] = useState<'requests' | 'stores' | 'teamtasks' | 'vendors' | 'tasks'>(defaultTab);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   // Stats
@@ -219,7 +217,7 @@ export default function ProcurementView({
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-white">Procurement &amp; Supply Chain Radar</h1>
           <p className="text-sky-100 text-sm mt-1 max-w-2xl">
-            Centralized portal governing tender bids, vendor partnerships, stores &amp; stock ledger, 3-way match purchase indents, and team productivity tracking.
+            Centralized portal governing vendor partnerships, stores &amp; stock ledger, 3-way match purchase indents, and team productivity tracking.
           </p>
         </div>
 
@@ -229,12 +227,6 @@ export default function ProcurementView({
             className="px-4 py-2 bg-white hover:bg-sky-50 text-sky-900 text-xs font-bold rounded-2xl shadow transition flex items-center gap-1.5 cursor-pointer"
           >
             <PlusCircle className="w-4 h-4 text-sky-700" /> New Indent / Request
-          </button>
-          <button
-            onClick={() => setActiveSubTab('tenders')}
-            className="px-3.5 py-2 bg-sky-800/80 hover:bg-sky-800 text-sky-100 text-xs font-bold rounded-2xl border border-sky-400/30 transition flex items-center gap-1.5 cursor-pointer"
-          >
-            <Briefcase className="w-4 h-4 text-sky-300" /> Tender Lifecycle
           </button>
         </div>
       </div>
@@ -304,14 +296,6 @@ export default function ProcurementView({
       )}
 
       {/* SubTab Views Rendering */}
-      {activeSubTab === 'tenders' && (
-        <TenderManagementView
-          state={state}
-          currentRole={currentRole}
-          userEmail={currentUserEmail}
-          onUpdateState={(updater) => onUpdateState(updater(state))}
-        />
-      )}
 
       {activeSubTab === 'stores' && (
         <StoresAndInventoryView
