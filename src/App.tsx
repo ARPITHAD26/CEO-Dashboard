@@ -94,6 +94,10 @@ export default function App() {
         [entityType]: mergedList
       };
       saveState(newState);
+      // Persist to shared cloud DB so data is available across local & production
+      saveWholeStateToFirestore(newState).catch(err =>
+        console.error('Cloud synchronization error (data import):', err)
+      );
       return newState;
     });
   };
@@ -104,19 +108,33 @@ export default function App() {
     localStorage.setItem('executive_command_theme', nextTheme);
   };
 
-  // Sync state from Firestore / local storage on mount
+  // Sync state from shared cloud DB on mount.
+  // localStorage is origin-specific (localhost != dashboard.spandanatech.in), so data
+  // entered locally never reaches production. The cloud DB (Firestore/MongoDB) is the
+  // source of truth and keeps data consistent across local & production.
+  // localStorage is used as a fast local cache + offline fallback.
   useEffect(() => {
     let isMounted = true;
     const initAppData = async () => {
       try {
         setCloudSyncing(true);
-        const firestoreState = await fetchAppStateFromFirestore();
-        if (isMounted && firestoreState && (firestoreState.sites?.length > 0 || firestoreState.clients?.length > 0)) {
-          setState(firestoreState);
-          saveState(firestoreState);
+        const cloudState = await fetchAppStateFromFirestore();
+        const hasCloudData = cloudState && (
+          (cloudState.sites?.length || 0) > 0 ||
+          (cloudState.clients?.length || 0) > 0 ||
+          (cloudState.leads?.length || 0) > 0 ||
+          (cloudState.crmLeads?.length || 0) > 0 ||
+          (cloudState.invoices?.length || 0) > 0
+        );
+        if (isMounted && hasCloudData) {
+          // Trust cloud as source of truth; warm the localStorage cache
+          setState(cloudState);
+          saveState(cloudState);
         }
+        // If cloud is empty / unreachable, keep the localStorage or seed state
+        // so the app still works offline and on localhost.
       } catch (err) {
-        console.warn('Initial cloud sync fallback to local storage:', err);
+        console.warn('Initial cloud sync unavailable; using local storage:', err);
       } finally {
         if (isMounted) setCloudSyncing(false);
       }
