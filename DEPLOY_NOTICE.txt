@@ -1,0 +1,1 @@
+Deploy notice: persistence fix added. Update .env with MongoDB URI before production deployment.
