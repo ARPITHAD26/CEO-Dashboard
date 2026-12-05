@@ -525,7 +525,6 @@ export default function BDView({
               </span>
             </h1>
             <p className="text-xs text-slate-600 mt-1 flex items-center gap-2 font-medium">
-              <span>Corporate Leads · Client Pipeline · Meetings & Quotations · Daily Activity Reports</span>
             </p>
           </div>
         </div>
