@@ -148,7 +148,7 @@ app.get("/api/db/state", async (_req, res) => {
       // Existing DB path – fetch from MongoDB (unchanged)
       const collections = [
         "purchaseRequests", "vendors", "invoices", "expenses",
-        "leads", "clients", "employees", "attendance", "leaves",
+        "leads", "crmLeads", "clients", "employees", "attendance", "leaves",
         "disciplinaryCases", "sites", "complaints", "incidents",
         "trainings", "tdSessions", "tasks", "auditLogs", "notifications", "alerts",
         "itApplications", "itServerNodes", "itTickets", "itSecurityChecks",

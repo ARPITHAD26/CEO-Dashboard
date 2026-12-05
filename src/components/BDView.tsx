@@ -81,7 +81,21 @@ export default function BDView({
   // -------------------------------------------------------------
   const handleAddLead = (lead: CRMLead) => {
     const updated = [lead, ...(state.crmLeads || [])];
-    const nextState = { ...state, crmLeads: updated };
+    const mappedLead = {
+      id: lead.id,
+      companyName: lead.company_name,
+      contactPerson: lead.contact_person,
+      phone: lead.mobile,
+      email: lead.email,
+      source: lead.lead_source,
+      stage: lead.stage as any,
+      estimatedValue: lead.estimated_value,
+      owner: lead.assigned_to,
+      nextFollowup: lead.next_followup_date,
+      notes: lead.remarks || lead.next_action,
+    };
+    const updatedLeads = [mappedLead, ...(state.leads || [])];
+    const nextState = { ...state, crmLeads: updated, leads: updatedLeads };
     logAuditEntry(nextState, currentUserEmail, 'CREATE', 'CRMLead', lead.id, 'Logged new marketing lead', JSON.stringify(lead));
     onUpdateState(nextState);
     triggerSuccess(`Lead "${lead.company_name}" recorded successfully!`);
