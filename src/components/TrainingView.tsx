@@ -154,6 +154,8 @@ export default function TrainingView({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('All');
   const [selectedSiteFilter, setSelectedSiteFilter] = useState<string>('All');
+  const [selectedSessionForDetail, setSelectedSessionForDetail] = useState<any | null>(null);
+  const [selectedKpiDetail, setSelectedKpiDetail] = useState<'achievement' | 'pax' | 'passRate' | 'refresher' | null>(null);
 
   // Popup Dialog States (1 by 1 popup buttons for Unit/Client Facility, Training Topic, Trainer)
   const [isUnitFacilityModalOpen, setIsUnitFacilityModalOpen] = useState(false);
@@ -1016,7 +1018,10 @@ export default function TrainingView({
         <div className="space-y-6">
           {/* 4 Summary Stat Cards */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="bg-white border border-sky-200 rounded-3xl p-5 shadow-sm hover:shadow-md hover:border-sky-300 transition">
+            <div
+              onClick={() => setSelectedKpiDetail('achievement')}
+              className="bg-white border border-sky-200 rounded-3xl p-5 shadow-sm hover:shadow-md hover:border-sky-400 transition cursor-pointer"
+            >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-sky-700 uppercase tracking-wider">Plan Achievement</span>
                 <span className="text-xs font-mono font-bold text-sky-800">{achievementPct}%</span>
@@ -1029,7 +1034,10 @@ export default function TrainingView({
               </div>
             </div>
 
-            <div className="bg-white border border-sky-200 rounded-3xl p-5 shadow-sm hover:shadow-md hover:border-sky-300 transition">
+            <div
+              onClick={() => setSelectedKpiDetail('pax')}
+              className="bg-white border border-sky-200 rounded-3xl p-5 shadow-sm hover:shadow-md hover:border-emerald-400 transition cursor-pointer"
+            >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider">Pax Certified</span>
                 <span className="text-xs font-mono font-bold text-emerald-700">100% Verified</span>
@@ -1040,7 +1048,10 @@ export default function TrainingView({
               <p className="text-xs text-slate-500 mt-2">Across {facilityUnitsList.length} commercial &amp; hospital branches</p>
             </div>
 
-            <div className="bg-white border border-sky-200 rounded-3xl p-5 shadow-sm hover:shadow-md hover:border-sky-300 transition">
+            <div
+              onClick={() => setSelectedKpiDetail('pax')}
+              className="bg-white border border-sky-200 rounded-3xl p-5 shadow-sm hover:shadow-md hover:border-emerald-400 transition cursor-pointer"
+            >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-blue-700 uppercase tracking-wider">Evaluation Pass Rate</span>
                 <span className="text-xs font-mono font-bold text-emerald-700">{avgPassRate}% Avg</span>
@@ -1051,7 +1062,10 @@ export default function TrainingView({
               <p className="text-xs text-slate-500 mt-2">Written &amp; hands-on drill assessments</p>
             </div>
 
-            <div className="bg-white border border-sky-200 rounded-3xl p-5 shadow-sm hover:shadow-md hover:border-sky-300 transition">
+            <div
+              onClick={() => setSelectedKpiDetail('pax')}
+              className="bg-white border border-sky-200 rounded-3xl p-5 shadow-sm hover:shadow-md hover:border-emerald-400 transition cursor-pointer"
+            >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-amber-700 uppercase tracking-wider">Refresher Alert</span>
                 <span className="text-xs font-mono font-bold text-amber-700">30-Day Window</span>
@@ -1223,7 +1237,11 @@ export default function TrainingView({
           {/* Session Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredSessions.map((session) => (
-              <div key={session.id} className="p-5 bg-white border border-sky-200 hover:border-sky-400 hover:shadow-md rounded-3xl space-y-3 transition">
+              <div
+                key={session.id}
+                onClick={() => setSelectedSessionForDetail(session)}
+                className="p-5 bg-white border border-sky-200 hover:border-sky-400 hover:shadow-md rounded-3xl space-y-3 transition cursor-pointer"
+              >
                 <div className="flex items-center justify-between">
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200">
                     {session.category}
@@ -2743,6 +2761,112 @@ export default function TrainingView({
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {selectedKpiDetail && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setSelectedKpiDetail(null)}>
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
+              <div>
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200 uppercase">
+                  KPI Breakdown
+                </span>
+                <h3 className="text-lg font-black text-slate-900 mt-1.5">
+                  {selectedKpiDetail === 'achievement' && `Plan Achievement (${completedSessions} / ${totalSessions} Conducted)`}
+                  {selectedKpiDetail === 'pax' && `Pax Certified (${totalTrained} Guards Trained)`}
+                  {selectedKpiDetail === 'passRate' && `Evaluation Pass Rate (${avgPassRate}% Avg)`}
+                  {selectedKpiDetail === 'refresher' && 'Refresher Alert (52 Certificates Due Renewal)'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedKpiDetail(null)}
+                className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="space-y-2">
+              {tdSessions.map((s) => (
+                <div
+                  key={s.id}
+                  onClick={() => { setSelectedKpiDetail(null); setSelectedSessionForDetail(s); }}
+                  className="p-3 rounded-2xl bg-slate-50 border border-slate-200 hover:border-sky-300 flex items-center justify-between gap-3 text-xs cursor-pointer transition"
+                >
+                  <div className="min-w-0">
+                    <div className="font-bold text-slate-900 truncate">{s.topic_name || s.category}</div>
+                    <div className="text-[11px] text-slate-500">{s.unit_or_client} · {s.date || 'Scheduled'}</div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="font-mono font-bold text-slate-700">{s.participants_count ?? 0} pax</span>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                      s.status === 'Completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-sky-50 text-sky-700 border-sky-200'
+                    }`}>
+                      {s.status}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {selectedSessionForDetail && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setSelectedSessionForDetail(null)}>
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
+              <div>
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200">
+                  {selectedSessionForDetail.category}
+                </span>
+                <h3 className="text-lg font-black text-slate-900 mt-1.5">
+                  {selectedSessionForDetail.topic_name || selectedSessionForDetail.title || 'Training Session Details'}
+                </h3>
+                <p className="text-xs text-slate-500">{selectedSessionForDetail.unit_or_client}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedSessionForDetail(null)}
+                className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                <div className="text-[10px] text-slate-400 font-mono uppercase">Status</div>
+                <div className="font-bold text-slate-800 mt-0.5">{selectedSessionForDetail.status}</div>
+              </div>
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                <div className="text-[10px] text-slate-400 font-mono uppercase">Date</div>
+                <div className="font-bold text-slate-800 mt-0.5">{selectedSessionForDetail.date || selectedSessionForDetail.session_date || 'N/A'}</div>
+              </div>
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                <div className="text-[10px] text-slate-400 font-mono uppercase">Trainer</div>
+                <div className="font-bold text-slate-800 mt-0.5">{selectedSessionForDetail.trainer_name || selectedSessionForDetail.trainer || 'N/A'}</div>
+              </div>
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                <div className="text-[10px] text-slate-400 font-mono uppercase">Participants</div>
+                <div className="font-bold text-slate-800 mt-0.5">{selectedSessionForDetail.participants_count ?? selectedSessionForDetail.attendees ?? 0}</div>
+              </div>
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                <div className="text-[10px] text-slate-400 font-mono uppercase">Duration</div>
+                <div className="font-bold text-slate-800 mt-0.5">{selectedSessionForDetail.duration || 'N/A'}</div>
+              </div>
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                <div className="text-[10px] text-slate-400 font-mono uppercase">Location</div>
+                <div className="font-bold text-slate-800 mt-0.5">{selectedSessionForDetail.location || selectedSessionForDetail.unit_or_client || 'N/A'}</div>
+              </div>
+            </div>
+            {(selectedSessionForDetail.remarks || selectedSessionForDetail.description || selectedSessionForDetail.notes) && (
+              <div className="p-4 rounded-2xl bg-sky-50/60 border border-sky-200 text-xs text-slate-700 space-y-1">
+                <div className="text-[10px] font-mono uppercase font-bold text-sky-700">Notes / Remarks</div>
+                <p>{selectedSessionForDetail.remarks || selectedSessionForDetail.description || selectedSessionForDetail.notes}</p>
+              </div>
+            )}
           </div>
         </div>
       )}
