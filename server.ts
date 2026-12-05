@@ -180,37 +180,6 @@ app.get("/api/db/state", async (_req, res) => {
     return res.status(500).json({ error: err.message });
   }
 });
-  try {
-    const dbInstance = await initMongoDB();
-    if (!dbInstance) {
-      return res.status(503).json({ error: "MongoDB not connected" });
-    }
-
-    const collections = [
-      "purchaseRequests", "vendors", "invoices", "expenses",
-      "leads", "clients", "employees", "attendance", "leaves",
-      "disciplinaryCases", "sites", "complaints", "incidents",
-      "trainings", "tdSessions", "tasks", "auditLogs", "notifications", "alerts",
-      "itApplications", "itServerNodes", "itTickets", "itSecurityChecks",
-      "itBottlenecks", "itVendorCommitments", "itWeeklyReports", "itProjects", "itTasks"
-    ];
-
-    const state: Record<string, any[]> = {};
-    for (const colName of collections) {
-      const items = await dbInstance.collection(colName).find({}).toArray();
-      // Remove mongo _id or normalize it to string id
-      state[colName] = items.map((doc: any) => {
-        const { _id, ...rest } = doc;
-        return { ...rest, id: rest.id || String(_id) };
-      });
-    }
-
-    return res.json({ success: true, data: state });
-  } catch (err: any) {
-    console.error("MongoDB fetch error:", err);
-    return res.status(500).json({ error: err.message });
-  }
-});
 
 // Bulk save whole state to MongoDB
 app.post("/api/db/state", async (req, res) => {

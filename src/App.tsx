@@ -23,12 +23,12 @@ import { AIDocumentImportModal } from './components/AIDocumentImportModal';
 import OrganizationChat from './components/OrganizationChat';
 import { GovernmentTenderView } from './components/GovernmentTenderView';
 import { PrivateTenderView } from './components/PrivateTenderView';
+import ThemeAccentPopover from './components/ThemeAccentPopover';
 import {
   Shield, Clock, Cpu, Users, GraduationCap, Laptop, Database,
   MapPin, Globe, Sun, Moon, AlertTriangle, Menu, X, Sparkles,
   RefreshCw, LogOut, ShieldCheck, Lock, Landmark, Briefcase
 } from 'lucide-react';
-import ThemeColorStudio from './components/ThemeColorStudio';
 import {
   ThemePalette,
   COLOR_PALETTES,
@@ -247,12 +247,17 @@ export default function App() {
   // RENDER: Authenticated cockpit interface with RBAC isolation
   // ----------------------------------------------------------------------
   return (
-    <div className={`min-h-screen bg-[#05070A] text-slate-200 font-sans flex relative overflow-hidden ${theme}`}>
+    <div
+      className={`min-h-screen text-slate-200 font-sans flex relative overflow-hidden transition-colors duration-500 ${theme}`}
+      style={{
+        backgroundColor: theme === 'dark' ? '#05070A' : '#f8fafc',
+        backgroundImage:
+          theme === 'dark'
+            ? `linear-gradient(135deg, ${currentPal.primary}22 0%, #05070A 50%, ${currentPal.secondary}22 100%)`
+            : `linear-gradient(135deg, ${currentPal.primary}28 0%, #f8fafc 50%, ${currentPal.secondary}28 100%)`,
+      }}
+    >
 
-      {/* Keep focused workspaces free from the global command-grid overlay. */}
-      {activeTab !== 'Procurement Head' && activeTab !== 'IT Head' && (
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#0B0F19_1px,transparent_1px),linear-gradient(to_bottom,#0B0F19_1px,transparent_1px)] bg-[size:4rem_4rem] opacity-35 pointer-events-none" />
-      )}
 
       {/* 1. Dashboard Left Sidebar */}
       {/* Mobile backdrop */}
@@ -659,22 +664,10 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2.5">
-            {/* AI Document & OCR Upload Button */}
-            <button
-              onClick={() => setIsAIImportOpen(true)}
-              className="px-3.5 py-1.5 rounded-xl text-xs font-bold font-mono flex items-center gap-2 transition hover:scale-[1.02] active:scale-[0.98]"
-              style={{ background: `linear-gradient(to right, ${currentPal.primary}33, ${currentPal.secondary}33)`, border: `1px solid ${currentPal.primary}66`, color: currentPal.primary, boxShadow: `0 0 15px ${currentPal.glow}` }}
-              title="Upload PDFs, Excel Sheets or Photos for AI OCR Data Extraction"
-            >
-              <Sparkles className="w-3.5 h-3.5 animate-pulse" style={{ color: currentPal.primary }} />
-              <span className="hidden sm:inline">AI OCR &amp; Doc Import</span>
-            </button>
-
-            {/* 2026 Executive Dynamic Theme Color Studio */}
-            <ThemeColorStudio
+            {/* Emoji-Based Theme Color Picker */}
+            <ThemeAccentPopover
               onPaletteChange={(pal) => setCurrentPal(pal)}
               themeMode={theme}
-              onToggleThemeMode={toggleTheme}
             />
 
             {/* Theme Toggle Button */}
