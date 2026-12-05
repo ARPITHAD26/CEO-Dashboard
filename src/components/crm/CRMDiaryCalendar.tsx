@@ -42,8 +42,8 @@ export const CRMDiaryCalendar: React.FC<Props> = ({
   const [typeFilter, setTypeFilter] = useState<'all' | 'meetings' | 'tasks'>('all');
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Selected date reference (Default to 2026-10-08 or today's real date)
-  const [selectedDate, setSelectedDate] = useState<string>('2026-10-08');
+  // Selected date reference (Default to today's real date)
+  const [selectedDate, setSelectedDate] = useState<string>(() => new Date().toLocaleDateString('en-CA'));
 
   // Modals state
   const [isScheduleMeetingModalOpen, setIsScheduleMeetingModalOpen] = useState(false);
@@ -85,7 +85,7 @@ export const CRMDiaryCalendar: React.FC<Props> = ({
   };
 
   const handleSetToday = () => {
-    setSelectedDate('2026-10-08');
+    setSelectedDate(new Date().toLocaleDateString('en-CA'));
   };
 
   // Month Calendar Grid calculations
@@ -179,7 +179,7 @@ export const CRMDiaryCalendar: React.FC<Props> = ({
   }, [tasks, roleFilter, searchTerm]);
 
   // Quick statistics
-  const todayStr = '2026-10-08';
+  const todayStr = new Date().toLocaleDateString('en-CA');
   const todayMeetings = meetings.filter(m => m.meeting_date === todayStr);
   const presidentTasksToday = tasks.filter(t => t.due_date === todayStr && (t.target_role === 'President' || t.target_role === 'Both') && t.status !== 'Completed');
   const bdTasksToday = tasks.filter(t => t.due_date === todayStr && (t.target_role === 'BD Team' || t.target_role === 'Both') && t.status !== 'Completed');
@@ -621,7 +621,116 @@ Host: Spoorthy Integrated Executive Management`;
       {/* 1. MONTH VIEW CALENDAR GRID                                               */}
       {/* ========================================================================= */}
       {activeView === 'month' && (
-        <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden border border-slate-200 shadow-sm">
+          {/* Left Mini-Calendar & Agenda Sidebar */}
+          <aside className="lg:col-span-3 bg-slate-50 text-slate-800 p-4 flex flex-col gap-4 border-b lg:border-b-0 lg:border-r border-slate-200">
+            <div className="flex items-center justify-between">
+              <div className="text-base font-black tracking-tight text-slate-900">
+                <span>{monthNames[currMonth - 1]} </span>
+                <span className="text-sky-600">{currYear}</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={handlePrevMonth}
+                  className="p-1 rounded-lg hover:bg-slate-200 text-slate-600 transition"
+                  title="Previous Month"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={handleNextMonth}
+                  className="p-1 rounded-lg hover:bg-slate-200 text-slate-600 transition"
+                  title="Next Month"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Mini Month Grid */}
+            <div>
+              <div className="grid grid-cols-7 text-center text-[9px] font-mono text-slate-500 mb-1">
+                <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span>
+              </div>
+              <div className="grid grid-cols-7 gap-y-1 text-center">
+                {monthDays.map((cell, idx) => {
+                  const isSel = cell.dateStr === selectedDate;
+                  const isTod = cell.dateStr === todayStr;
+                  const hasMeetings = filteredMeetings.some(m => m.meeting_date === cell.dateStr);
+                  const hasTasks = filteredTasks.some(t => t.due_date === cell.dateStr);
+                  return (
+                    <button
+                      key={`mini-${idx}`}
+                      type="button"
+                      onClick={() => setSelectedDate(cell.dateStr)}
+                      className={`h-7 w-7 mx-auto rounded-full flex flex-col items-center justify-center text-[11px] font-medium transition ${
+                        isSel
+                          ? 'bg-sky-600 text-white font-bold shadow-sm'
+                          : isTod
+                          ? 'bg-amber-100 text-amber-700 font-bold'
+                          : cell.isCurrentMonth
+                          ? 'text-slate-800 hover:bg-slate-200'
+                          : 'text-slate-400 hover:bg-slate-200/50'
+                      }`}
+                    >
+                      <span className="leading-none">{cell.dayNum}</span>
+                      {(hasMeetings || hasTasks) && !isSel && (
+                        <span className="flex gap-0.5 mt-0.5">
+                          {hasMeetings && <span className="w-1 h-1 rounded-full bg-emerald-500" />}
+                          {hasTasks && <span className="w-1 h-1 rounded-full bg-sky-500" />}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Upcoming Agenda List */}
+            <div className="border-t border-slate-200 pt-3 space-y-3 flex-1 overflow-y-auto max-h-[380px]">
+              {[0, 1, 2, 3].map(offset => {
+                const d = new Date();
+                d.setDate(d.getDate() + offset);
+                const dStr = d.toLocaleDateString('en-CA');
+                const dayMeetings = filteredMeetings.filter(m => m.meeting_date === dStr);
+                const dayTasks = filteredTasks.filter(t => t.due_date === dStr);
+                const label = offset === 0 ? 'TODAY' : offset === 1 ? 'TOMORROW' : d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
+                return (
+                  <div key={dStr} className="space-y-1">
+                    <div className="text-[10px] font-mono font-bold tracking-wider text-sky-600">
+                      {label} <span className="text-slate-400">{dStr}</span>
+                    </div>
+                    {dayMeetings.length === 0 && dayTasks.length === 0 ? (
+                      <div className="text-[11px] text-slate-400 italic">No events</div>
+                    ) : (
+                      <div className="space-y-1">
+                        {dayMeetings.map(m => (
+                          <div key={m.id} className="flex items-start gap-1.5 text-[11px]">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500 mt-1 shrink-0" />
+                            <div className="min-w-0">
+                              <div className="text-[10px] text-slate-500 font-mono">{m.start_time}</div>
+                              <div className="text-slate-800 truncate">{m.title}</div>
+                            </div>
+                          </div>
+                        ))}
+                        {dayTasks.map(t => (
+                          <div key={t.id} className="flex items-start gap-1.5 text-[11px]">
+                            <span className="w-2 h-2 rounded-full bg-sky-500 mt-1 shrink-0" />
+                            <div className="min-w-0">
+                              <div className="text-slate-800 truncate">{t.title}</div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </aside>
+
+          {/* Right Main Month Grid */}
+          <div className="lg:col-span-9 bg-white p-6 space-y-4">
           {/* Calendar Month Header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -645,7 +754,7 @@ Host: Spoorthy Integrated Executive Management`;
                 onClick={handleSetToday}
                 className="px-3 py-1.5 border border-slate-200 hover:bg-slate-50 rounded-xl text-xs font-bold text-slate-700 transition cursor-pointer"
               >
-                Today (Oct 8)
+                Today
               </button>
               <button
                 onClick={handleNextMonth}
@@ -787,6 +896,7 @@ Host: Spoorthy Integrated Executive Management`;
               </button>
             </div>
           </div>
+          </div>
         </div>
       )}
 
@@ -811,7 +921,11 @@ Host: Spoorthy Integrated Executive Management`;
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-7 gap-3">
-            {['2026-10-06', '2026-10-07', '2026-10-08', '2026-10-09', '2026-10-10', '2026-10-11', '2026-10-12'].map(dateStr => {
+            {Array.from({ length: 7 }, (_, i) => {
+              const d = new Date();
+              d.setDate(d.getDate() - 2 + i);
+              return d.toLocaleDateString('en-CA');
+            }).map(dateStr => {
               const dayMeetings = filteredMeetings.filter(m => m.meeting_date === dateStr);
               const dayTasks = filteredTasks.filter(t => t.due_date === dateStr);
               const isToday = dateStr === todayStr;
@@ -1251,7 +1365,10 @@ Host: Spoorthy Integrated Executive Management`;
 
           <div className="space-y-6">
             {/* Group events by upcoming vs today vs past */}
-            {['2026-10-08', '2026-10-09', '2026-10-10', '2026-10-12'].map(dateStr => {
+            {[0, 1, 2, 4].map(offset => {
+              const d = new Date();
+              d.setDate(d.getDate() + offset);
+              const dateStr = d.toLocaleDateString('en-CA');
               const dayMeetings = filteredMeetings.filter(m => m.meeting_date === dateStr);
               const dayTasks = filteredTasks.filter(t => t.due_date === dateStr);
               if (dayMeetings.length === 0 && dayTasks.length === 0) return null;

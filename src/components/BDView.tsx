@@ -48,7 +48,8 @@ export default function BDView({
     | 'crm-dar';
 
   const pendingDiaryTasks = (state.crmDiaryTasks || []).filter(t => t.status !== 'Completed').length;
-  const todayMeetingCount = (state.crmMeetings || []).filter(m => m.meeting_date === '2026-10-08').length;
+  const todayStr = new Date().toLocaleDateString('en-CA');
+  const todayMeetingCount = (state.crmMeetings || []).filter(m => m.meeting_date === todayStr).length;
 
   const allTabs: { id: TabType; label: string; icon: any; badge?: number }[] = [
     { id: 'crm-dashboard', label: 'President CRM Dashboard', icon: LayoutDashboard },

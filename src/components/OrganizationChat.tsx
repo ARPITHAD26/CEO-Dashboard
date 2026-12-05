@@ -5,9 +5,10 @@ import { ChatMessage, clearChatMessages, sendChatMessage, subscribeToChatMessage
 
 interface OrganizationChatProps {
   currentUser: UserAccount;
+  accentColor?: string;
 }
 
-export default function OrganizationChat({ currentUser }: OrganizationChatProps) {
+export default function OrganizationChat({ currentUser, accentColor = '#06b6d4' }: OrganizationChatProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
@@ -206,11 +207,14 @@ export default function OrganizationChat({ currentUser }: OrganizationChatProps)
               const isOwnMessage = message.senderEmail === currentUser.email;
               return (
                 <div key={message.id} className={`flex ${isOwnMessage ? 'justify-end' : 'justify-start'}`}>
-                  <article className={`max-w-[85%] rounded-2xl px-3 py-2 ${
-                    isOwnMessage
-                      ? 'rounded-br-sm bg-indigo-600/90 text-white'
-                      : 'rounded-bl-sm border border-slate-700 bg-slate-800/80 text-slate-100'
-                  }`}>
+                  <article
+                    className={`max-w-[85%] rounded-2xl px-3 py-2 ${
+                      isOwnMessage
+                        ? 'rounded-br-sm text-white'
+                        : 'rounded-bl-sm border border-slate-700 bg-slate-800/80 text-slate-100'
+                    }`}
+                    style={isOwnMessage ? { backgroundColor: accentColor } : undefined}
+                  >
                     <div className="mb-1 flex items-baseline gap-2">
                       <span className="text-[11px] font-semibold">
                         {isOwnMessage ? 'You' : message.senderName}
@@ -286,7 +290,8 @@ export default function OrganizationChat({ currentUser }: OrganizationChatProps)
               type="submit"
               disabled={!draft.trim() || isSending || isClearing || isRecording}
               aria-label="Send message"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+              style={{ backgroundColor: accentColor }}
             >
               {isSending
                 ? <LoaderCircle className="h-4 w-4 animate-spin" />
@@ -301,7 +306,8 @@ export default function OrganizationChat({ currentUser }: OrganizationChatProps)
         onClick={() => setIsOpen((open) => !open)}
         aria-label={isOpen ? 'Close organization chat' : 'Open organization chat'}
         aria-expanded={isOpen}
-        className="ml-auto flex h-14 w-14 items-center justify-center rounded-full bg-cyan-500 text-white shadow-lg shadow-cyan-950/50 transition hover:scale-105 hover:bg-cyan-400"
+        className="ml-auto flex h-14 w-14 items-center justify-center rounded-full text-white shadow-lg transition hover:scale-105 hover:opacity-95"
+        style={{ backgroundColor: accentColor }}
       >
         {isOpen ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}
       </button>

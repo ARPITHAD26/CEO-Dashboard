@@ -921,7 +921,7 @@ export default function App() {
         currentUserEmail={currentUser.email}
       />
 
-      <OrganizationChat currentUser={currentUser} />
+      <OrganizationChat currentUser={currentUser} accentColor={currentPal.primary} />
 
     </div>
   );
