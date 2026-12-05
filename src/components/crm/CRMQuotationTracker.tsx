@@ -33,6 +33,7 @@ export const CRMQuotationTracker: React.FC<Props> = ({
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingQuote, setEditingQuote] = useState<CRMQuotation | null>(null);
   const [previewingDoc, setPreviewingDoc] = useState<PreviewDocModalState | null>(null);
+  const [selectedKpiDetail, setSelectedKpiDetail] = useState<'total' | 'accepted' | 'negotiation' | 'conversion' | null>(null);
 
   const [isDraggingNew, setIsDraggingNew] = useState(false);
   const [isDraggingEdit, setIsDraggingEdit] = useState(false);
@@ -272,7 +273,10 @@ export const CRMQuotationTracker: React.FC<Props> = ({
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="bg-white border border-sky-200 p-4 rounded-2xl space-y-1.5 shadow-sm hover:border-sky-400 hover:shadow-md transition">
+        <div
+          onClick={() => setSelectedKpiDetail('total')}
+          className="bg-white border border-sky-200 p-4 rounded-2xl space-y-1.5 shadow-sm hover:border-sky-400 hover:shadow-md transition cursor-pointer"
+        >
           <div className="flex items-center justify-between text-slate-500 text-[10px] font-mono uppercase font-bold">
             <span>TOTAL QUOTED PIPELINE</span>
             <DollarSign className="w-4 h-4 text-sky-600" />
@@ -285,7 +289,10 @@ export const CRMQuotationTracker: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="bg-white border border-sky-200 p-4 rounded-2xl space-y-1.5 shadow-sm hover:border-sky-400 hover:shadow-md transition">
+        <div
+          onClick={() => setSelectedKpiDetail('accepted')}
+          className="bg-white border border-sky-200 p-4 rounded-2xl space-y-1.5 shadow-sm hover:border-emerald-400 hover:shadow-md transition cursor-pointer"
+        >
           <div className="flex items-center justify-between text-slate-500 text-[10px] font-mono uppercase font-bold">
             <span>ACCEPTED / WON QUOTES</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
@@ -298,7 +305,10 @@ export const CRMQuotationTracker: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="bg-white border border-sky-200 p-4 rounded-2xl space-y-1.5 shadow-sm hover:border-sky-400 hover:shadow-md transition">
+        <div
+          onClick={() => setSelectedKpiDetail('negotiation')}
+          className="bg-white border border-sky-200 p-4 rounded-2xl space-y-1.5 shadow-sm hover:border-amber-400 hover:shadow-md transition cursor-pointer"
+        >
           <div className="flex items-center justify-between text-slate-500 text-[10px] font-mono uppercase font-bold">
             <span>ACTIVE NEGOTIATIONS</span>
             <TrendingUp className="w-4 h-4 text-amber-600" />
@@ -311,7 +321,10 @@ export const CRMQuotationTracker: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="bg-white border border-sky-200 p-4 rounded-2xl space-y-1.5 shadow-sm hover:border-sky-400 hover:shadow-md transition">
+        <div
+          onClick={() => setSelectedKpiDetail('conversion')}
+          className="bg-white border border-sky-200 p-4 rounded-2xl space-y-1.5 shadow-sm hover:border-indigo-400 hover:shadow-md transition cursor-pointer"
+        >
           <div className="flex items-center justify-between text-slate-500 text-[10px] font-mono uppercase font-bold">
             <span>AVG QUOTE CONVERSION</span>
             <Clock className="w-4 h-4 text-indigo-600" />
@@ -1107,6 +1120,54 @@ export const CRMQuotationTracker: React.FC<Props> = ({
                   <span>Download Document</span>
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {selectedKpiDetail && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setSelectedKpiDetail(null)}>
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
+              <div>
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200 uppercase">
+                  Quotation Breakdown
+                </span>
+                <h3 className="text-lg font-black text-slate-900 mt-1.5">
+                  {selectedKpiDetail === 'total' && `Total Quoted Pipeline (₹${(totalQuoteValue / 100000).toFixed(2)} L)`}
+                  {selectedKpiDetail === 'accepted' && `Accepted / Won Quotes (₹${(acceptedValue / 100000).toFixed(2)} L)`}
+                  {selectedKpiDetail === 'negotiation' && 'Active Negotiations'}
+                  {selectedKpiDetail === 'conversion' && `Quote Conversion (${quotations.length > 0 ? Math.round((acceptedQuotes.length / quotations.length) * 100) : 0}%)`}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedKpiDetail(null)}
+                className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="space-y-2">
+              {(selectedKpiDetail === 'accepted'
+                ? acceptedQuotes
+                : selectedKpiDetail === 'negotiation'
+                ? quotations.filter(q => q.status === 'Negotiation' || q.status === 'Under Discussion')
+                : quotations
+              ).map((q) => (
+                <div key={q.id} className="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 text-xs">
+                  <div className="min-w-0">
+                    <div className="font-bold text-slate-900 truncate">{q.company_name}</div>
+                    <div className="text-[11px] text-slate-500">{q.quote_number} · {q.quote_date}</div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="font-mono font-bold text-slate-800">₹{((q.total_amount || 0) / 100000).toFixed(2)} L</span>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
+                      {q.status}
+                    </span>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>

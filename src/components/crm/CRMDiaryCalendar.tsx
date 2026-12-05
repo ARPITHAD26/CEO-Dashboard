@@ -445,7 +445,10 @@ Host: Spoorthy Integrated Executive Management`;
 
       {/* KPI Metric Strip */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3.5">
-        <div className="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm">
+        <div
+          onClick={() => { setSelectedDate(todayStr); setActiveView('day'); }}
+          className="bg-white border border-slate-200 hover:border-sky-400 p-4 rounded-2xl shadow-sm hover:shadow-md transition cursor-pointer"
+        >
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-mono font-bold text-slate-500 uppercase">TODAY&apos;S SESSIONS</span>
             <CalendarIcon className="w-4 h-4 text-sky-600" />
@@ -459,7 +462,10 @@ Host: Spoorthy Integrated Executive Management`;
           </div>
         </div>
 
-        <div className="bg-white border border-amber-200 bg-amber-50/20 p-4 rounded-2xl shadow-sm">
+        <div
+          onClick={() => { setRoleFilter('President'); setActiveView('agenda'); }}
+          className="bg-white border border-amber-200 hover:border-amber-400 bg-amber-50/20 p-4 rounded-2xl shadow-sm hover:shadow-md transition cursor-pointer"
+        >
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-mono font-bold text-amber-700 uppercase">PRESIDENT AGENDA</span>
             <Shield className="w-4 h-4 text-amber-600" />
@@ -472,7 +478,10 @@ Host: Spoorthy Integrated Executive Management`;
           </div>
         </div>
 
-        <div className="bg-white border border-sky-200 bg-sky-50/20 p-4 rounded-2xl shadow-sm">
+        <div
+          onClick={() => { setRoleFilter('BD Team'); setActiveView('agenda'); }}
+          className="bg-white border border-sky-200 hover:border-sky-400 bg-sky-50/20 p-4 rounded-2xl shadow-sm hover:shadow-md transition cursor-pointer"
+        >
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-mono font-bold text-sky-700 uppercase">BD TEAM TASKS</span>
             <Users className="w-4 h-4 text-sky-600" />
@@ -485,7 +494,10 @@ Host: Spoorthy Integrated Executive Management`;
           </div>
         </div>
 
-        <div className="bg-white border border-indigo-200 bg-indigo-50/20 p-4 rounded-2xl shadow-sm">
+        <div
+          onClick={() => { setRoleFilter('All'); setActiveView('agenda'); }}
+          className="bg-white border border-indigo-200 hover:border-indigo-400 bg-indigo-50/20 p-4 rounded-2xl shadow-sm hover:shadow-md transition cursor-pointer"
+        >
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-mono font-bold text-indigo-700 uppercase">MEETING LINKS ATTACHED</span>
             <Video className="w-4 h-4 text-indigo-600" />
@@ -498,7 +510,10 @@ Host: Spoorthy Integrated Executive Management`;
           </div>
         </div>
 
-        <div className="bg-white border border-purple-200 bg-purple-50/20 p-4 rounded-2xl shadow-sm">
+        <div
+          onClick={() => setActiveView('workflows')}
+          className="bg-white border border-purple-200 hover:border-purple-400 bg-purple-50/20 p-4 rounded-2xl shadow-sm hover:shadow-md transition cursor-pointer"
+        >
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-mono font-bold text-purple-700 uppercase">AUTOMATION ENGINE</span>
             <Zap className="w-4 h-4 text-purple-600" />
