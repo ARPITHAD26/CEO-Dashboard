@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { AlertCircle, LoaderCircle, MessageCircle, Send, Trash2, X } from 'lucide-react';
+import { AlertCircle, LoaderCircle, MessageCircle, Mic, Send, Square, Trash2, X } from 'lucide-react';
 import { UserAccount } from '../types';
 import { ChatMessage, clearChatMessages, sendChatMessage, subscribeToChatMessages } from '../lib/chatService';
 
@@ -16,7 +16,83 @@ export default function OrganizationChat({ currentUser }: OrganizationChatProps)
   const [isClearing, setIsClearing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const timerRef = useRef<number | null>(null);
+
+  const startRecording = async () => {
+    setError(null);
+    setStatus(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : MediaRecorder.isTypeSupported('audio/webm')
+        ? 'audio/webm'
+        : '';
+      const recorder = mimeType
+        ? new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 32000 })
+        : new MediaRecorder(stream);
+
+      audioChunksRef.current = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) audioChunksRef.current.push(e.data);
+      };
+
+      const startTime = Date.now();
+      recorder.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        if (timerRef.current) {
+          window.clearInterval(timerRef.current);
+          timerRef.current = null;
+        }
+        const duration = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+        const blob = new Blob(audioChunksRef.current, { type: recorder.mimeType || 'audio/webm' });
+        if (blob.size === 0) return;
+
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+          const base64Audio = reader.result as string;
+          setIsSending(true);
+          try {
+            await sendChatMessage({
+              senderEmail: currentUser.email,
+              senderName: currentUser.name,
+              senderRole: currentUser.role,
+              text: `🎤 Voice note (${duration}s)`,
+              audioUrl: base64Audio,
+              audioDuration: duration,
+            });
+          } catch (err) {
+            setError(err instanceof Error ? err.message : 'Unable to send voice note.');
+          } finally {
+            setIsSending(false);
+          }
+        };
+        reader.readAsDataURL(blob);
+      };
+
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+      setIsRecording(true);
+      setRecordingSeconds(0);
+      timerRef.current = window.setInterval(() => {
+        setRecordingSeconds((s) => s + 1);
+      }, 1000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Microphone access denied.');
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      mediaRecorderRef.current.stop();
+    }
+    setIsRecording(false);
+  };
 
   useEffect(() => subscribeToChatMessages(
     (nextMessages) => {
@@ -144,6 +220,14 @@ export default function OrganizationChat({ currentUser }: OrganizationChatProps)
                       )}
                     </div>
                     <p className="whitespace-pre-wrap break-words text-sm">{message.text}</p>
+                    {message.audioUrl && (
+                      <audio
+                        controls
+                        preload="metadata"
+                        src={message.audioUrl}
+                        className="mt-1.5 h-8 w-52 max-w-full"
+                      />
+                    )}
                     <time className="mt-1 block text-right text-[9px] opacity-70">
                       {message.createdAt.toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
                     </time>
@@ -178,8 +262,29 @@ export default function OrganizationChat({ currentUser }: OrganizationChatProps)
               className="max-h-28 min-h-10 flex-1 resize-y rounded-xl border border-slate-700 bg-[#080B12] px-3 py-2 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-indigo-500"
             />
             <button
+              type="button"
+              onClick={isRecording ? stopRecording : startRecording}
+              disabled={isSending || isClearing}
+              aria-label={isRecording ? 'Stop recording voice note' : 'Record voice note'}
+              title={isRecording ? 'Stop & send voice note' : 'Record voice note'}
+              className={`flex h-10 shrink-0 items-center justify-center gap-1 rounded-xl px-2.5 text-white transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                isRecording
+                  ? 'bg-rose-600 hover:bg-rose-500 animate-pulse'
+                  : 'bg-slate-700 hover:bg-slate-600'
+              }`}
+            >
+              {isRecording ? (
+                <>
+                  <Square className="h-3.5 w-3.5 fill-current" />
+                  <span className="text-[11px] font-mono">{recordingSeconds}s</span>
+                </>
+              ) : (
+                <Mic className="h-4 w-4" />
+              )}
+            </button>
+            <button
               type="submit"
-              disabled={!draft.trim() || isSending || isClearing}
+              disabled={!draft.trim() || isSending || isClearing || isRecording}
               aria-label="Send message"
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-40"
             >

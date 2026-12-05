@@ -21,6 +21,8 @@ export interface ChatMessage {
   senderName: string;
   senderRole: string;
   text: string;
+  audioUrl?: string;
+  audioDuration?: number;
   createdAt: Date;
 }
 
@@ -45,6 +47,8 @@ export function subscribeToChatMessages(
         senderName: data.senderName,
         senderRole: data.senderRole,
         text: data.text,
+        audioUrl: data.audioUrl,
+        audioDuration: data.audioDuration,
         createdAt: createdAt instanceof Timestamp ? createdAt.toDate() : new Date()
       };
     });
