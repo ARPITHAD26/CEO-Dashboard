@@ -1049,8 +1049,8 @@ export default function TrainingView({
             </div>
 
             <div
-              onClick={() => setSelectedKpiDetail('pax')}
-              className="bg-white border border-sky-200 rounded-3xl p-5 shadow-sm hover:shadow-md hover:border-emerald-400 transition cursor-pointer"
+              onClick={() => setSelectedKpiDetail('passRate')}
+              className="bg-white border border-sky-200 rounded-3xl p-5 shadow-sm hover:shadow-md hover:border-blue-400 transition cursor-pointer"
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-blue-700 uppercase tracking-wider">Evaluation Pass Rate</span>
@@ -1063,8 +1063,8 @@ export default function TrainingView({
             </div>
 
             <div
-              onClick={() => setSelectedKpiDetail('pax')}
-              className="bg-white border border-sky-200 rounded-3xl p-5 shadow-sm hover:shadow-md hover:border-emerald-400 transition cursor-pointer"
+              onClick={() => setSelectedKpiDetail('refresher')}
+              className="bg-white border border-sky-200 rounded-3xl p-5 shadow-sm hover:shadow-md hover:border-amber-400 transition cursor-pointer"
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-amber-700 uppercase tracking-wider">Refresher Alert</span>
