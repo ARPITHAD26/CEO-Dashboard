@@ -5,7 +5,7 @@ import {
 } from '../../types';
 import {
   Plus, Search, Phone, Mail, MessageSquare,
-  Clock, MapPin, Eye, Edit2, X, Trash2, Layers, CheckCircle2
+  Clock, MapPin, Eye, Edit2, X, Trash2, Layers, CheckCircle2, Calendar
 } from 'lucide-react';
 
 export const CRM_STAGES: { stage: CRMLeadStage; label: string; prob: number; desc: string }[] = [
@@ -33,6 +33,7 @@ interface Props {
   onSelectLeadFor360?: (lead: CRMLead) => void;
   onAddActivity?: (activity: CRMActivity) => void;
   onAddFollowUp?: (followUp: CRMFollowUp) => void;
+  onScheduleMeeting?: () => void;
 }
 
 export const CRMLeadManager: React.FC<Props> = ({
@@ -46,7 +47,8 @@ export const CRMLeadManager: React.FC<Props> = ({
   onClose360: externalClose,
   onSelectLeadFor360: externalSelect,
   onAddActivity,
-  onAddFollowUp
+  onAddFollowUp,
+  onScheduleMeeting
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [stageFilter, setStageFilter] = useState('All');

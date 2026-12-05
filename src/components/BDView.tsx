@@ -676,6 +676,7 @@ export default function BDView({
           onDeleteLead={handleDeleteLead}
           onUpdateLeadNextAction={handleUpdateLeadNextAction}
           onAddActivityLog={handleAddActivityLog}
+          onScheduleMeeting={() => setActiveSubTab('crm-calendar')}
         />
       )}
 
