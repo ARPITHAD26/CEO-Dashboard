@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { AlertCircle, LoaderCircle, MessageCircle, Mic, Send, Square, Trash2, X } from 'lucide-react';
+import { AlertCircle, ExternalLink, LoaderCircle, MessageCircle, Mic, MicOff, Phone, PhoneOff, Send, Square, Trash2, Video, X } from 'lucide-react';
 import { UserAccount } from '../types';
 import { ChatMessage, clearChatMessages, sendChatMessage, subscribeToChatMessages } from '../lib/chatService';
 
@@ -19,10 +19,66 @@ export default function OrganizationChat({ currentUser, accentColor = '#06b6d4' 
   const [status, setStatus] = useState<string | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const [inAudioCall, setInAudioCall] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<number | null>(null);
+  const callStreamRef = useRef<MediaStream | null>(null);
+
+  const handleStartVideoCall = async () => {
+    const roomId = `ceo-dashboard-${Date.now().toString(36)}`;
+    const callUrl = `https://meet.jit.si/${roomId}`;
+    setIsSending(true);
+    try {
+      await sendChatMessage({
+        senderEmail: currentUser.email,
+        senderName: currentUser.name,
+        senderRole: currentUser.role,
+        text: `📹 Started a live video call room`,
+        callUrl,
+      });
+      window.open(callUrl, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to start video call.');
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  const handleToggleAudioCall = async () => {
+    if (inAudioCall) {
+      callStreamRef.current?.getTracks().forEach((t) => t.stop());
+      callStreamRef.current = null;
+      setInAudioCall(false);
+      setIsMuted(false);
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      callStreamRef.current = stream;
+      setInAudioCall(true);
+      setIsMuted(false);
+      await sendChatMessage({
+        senderEmail: currentUser.email,
+        senderName: currentUser.name,
+        senderRole: currentUser.role,
+        text: `📞 Joined live audio call`,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Microphone access denied for audio call.');
+    }
+  };
+
+  const handleToggleMute = () => {
+    if (!callStreamRef.current) return;
+    const nextMuted = !isMuted;
+    callStreamRef.current.getAudioTracks().forEach((t) => {
+      t.enabled = !nextMuted;
+    });
+    setIsMuted(nextMuted);
+  };
 
   const startRecording = async () => {
     setError(null);
@@ -169,6 +225,30 @@ export default function OrganizationChat({ currentUser, accentColor = '#06b6d4' 
             <div className="flex items-center gap-1">
               <button
                 type="button"
+                onClick={handleToggleAudioCall}
+                disabled={isLoading || isClearing}
+                aria-label={inAudioCall ? 'End audio call' : 'Start audio call'}
+                title={inAudioCall ? 'End audio call' : 'Start built-in audio call'}
+                className={`rounded-lg p-2 transition ${
+                  inAudioCall
+                    ? 'bg-rose-600 text-white hover:bg-rose-500'
+                    : 'text-emerald-400 hover:bg-emerald-500/10'
+                }`}
+              >
+                {inAudioCall ? <PhoneOff className="h-4 w-4" /> : <Phone className="h-4 w-4" />}
+              </button>
+              <button
+                type="button"
+                onClick={handleStartVideoCall}
+                disabled={isLoading || isSending || isClearing}
+                aria-label="Start instant video call"
+                title="Start instant video call room"
+                className="rounded-lg p-2 text-sky-400 transition hover:bg-sky-500/10"
+              >
+                <Video className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
                 onClick={handleClearChat}
                 disabled={isLoading || isSending || isClearing || messages.length === 0}
                 aria-label="Clear chat for everyone"
@@ -190,6 +270,32 @@ export default function OrganizationChat({ currentUser, accentColor = '#06b6d4' 
               </button>
             </div>
           </header>
+
+          {inAudioCall && (
+            <div className="flex items-center justify-between border-b border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs text-emerald-300">
+              <span className="flex items-center gap-2 font-medium">
+                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                Live Audio Call Active
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleToggleMute}
+                  className="rounded-lg bg-slate-800 px-2 py-1 text-[11px] text-slate-200 hover:bg-slate-700 flex items-center gap-1"
+                >
+                  {isMuted ? <MicOff className="h-3 w-3 text-rose-400" /> : <Mic className="h-3 w-3 text-emerald-400" />}
+                  {isMuted ? 'Unmute' : 'Mute'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleToggleAudioCall}
+                  className="rounded-lg bg-rose-600 px-2 py-1 text-[11px] text-white hover:bg-rose-500"
+                >
+                  End
+                </button>
+              </div>
+            </div>
+          )}
 
           <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
             {isLoading && (
@@ -231,6 +337,18 @@ export default function OrganizationChat({ currentUser, accentColor = '#06b6d4' 
                         src={message.audioUrl}
                         className="mt-1.5 h-8 w-52 max-w-full"
                       />
+                    )}
+                    {message.callUrl && (
+                      <a
+                        href={message.callUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/25 transition"
+                      >
+                        <Video className="h-3.5 w-3.5" />
+                        <span>Join Video Call</span>
+                        <ExternalLink className="h-3 w-3 opacity-80" />
+                      </a>
                     )}
                     <time className="mt-1 block text-right text-[9px] opacity-70">
                       {message.createdAt.toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}

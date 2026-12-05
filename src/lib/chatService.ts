@@ -23,6 +23,7 @@ export interface ChatMessage {
   text: string;
   audioUrl?: string;
   audioDuration?: number;
+  callUrl?: string;
   createdAt: Date;
 }
 
@@ -49,6 +50,7 @@ export function subscribeToChatMessages(
         text: data.text,
         audioUrl: data.audioUrl,
         audioDuration: data.audioDuration,
+        callUrl: data.callUrl,
         createdAt: createdAt instanceof Timestamp ? createdAt.toDate() : new Date()
       };
     });
