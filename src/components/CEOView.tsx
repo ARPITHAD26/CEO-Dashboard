@@ -30,10 +30,91 @@ export default function CEOView({ state }: CEOViewProps) {
   const [isOpsModalOpen, setIsOpsModalOpen] = useState(false);
   const [opsModalTab, setOpsModalTab] = useState<OpsModalTab>('attendance');
   const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false);
+  const [selectedDetail, setSelectedDetail] = useState<{
+    title: string;
+    subtitle: string;
+    records: Record<string, unknown>[];
+  } | null>(null);
 
   const openOpsDrillDown = (tab: OpsModalTab) => {
     setOpsModalTab(tab);
     setIsOpsModalOpen(true);
+  };
+
+  const openMetricDetail = (deptId: string, label: string) => {
+    const toRecords = (items: unknown[]) => items as Record<string, unknown>[];
+
+    if (deptId === 'procurement') {
+      if (label === 'Total PRs' || label === 'Pending PRs') {
+        const list = label === 'Pending PRs'
+          ? state.purchaseRequests.filter(p => p.approval_status === 'Pending')
+          : state.purchaseRequests;
+        setSelectedDetail({ title: label, subtitle: 'Procurement Purchase Requests — Full Details', records: toRecords(list) });
+        return;
+      }
+      if (label === 'Pending POs') {
+        const list = (state.purchaseOrders || []).filter(po => po.status !== 'Fully Delivered' && po.status !== 'Closed');
+        setSelectedDetail({ title: label, subtitle: 'Active Purchase Orders — Full Details', records: toRecords(list) });
+        return;
+      }
+      if (label === 'Vendor Score' || label === 'AMC Due') {
+        setSelectedDetail({ title: label, subtitle: 'Vendors & AMC Schedule — Full Details', records: toRecords(state.vendors) });
+        return;
+      }
+      if (label === 'Stock Shortages') {
+        const list = (state.stockItems || []).filter(s => s.closing_stock <= s.min_threshold);
+        setSelectedDetail({ title: label, subtitle: 'Low & Zero Stock Items — Full Details', records: toRecords(list) });
+        return;
+      }
+    }
+
+    if (deptId === 'finance') {
+      if (label === 'Monthly Revenue' || label === 'Outstanding Receivables') {
+        const list = label === 'Outstanding Receivables'
+          ? state.invoices.filter(i => i.outstanding > 0)
+          : state.invoices;
+        setSelectedDetail({ title: label, subtitle: 'Client Invoices & Receivables — Full Details', records: toRecords(list) });
+        return;
+      }
+      setSelectedDetail({ title: label, subtitle: 'Expenses & Budget — Full Details', records: toRecords(state.expenses) });
+      return;
+    }
+
+    if (deptId === 'bd') {
+      setSelectedDetail({ title: label, subtitle: 'Business Development Leads — Full Details', records: toRecords(state.leads || []) });
+      return;
+    }
+
+    if (deptId === 'hr') {
+      if (label === 'Required Manpower' || label === 'Deployed Manpower' || label === 'Open Vacancies') {
+        setSelectedDetail({ title: label, subtitle: 'Site-wise Manpower — Full Details', records: toRecords(state.sites) });
+        return;
+      }
+      setSelectedDetail({ title: label, subtitle: 'Employee Roster — Full Details', records: toRecords(state.employees) });
+      return;
+    }
+
+    if (deptId === 'training') {
+      setSelectedDetail({ title: label, subtitle: 'Training & Certifications — Full Details', records: toRecords(state.trainings || []) });
+      return;
+    }
+
+    if (deptId === 'it') {
+      if (label === 'Critical Servers') {
+        setSelectedDetail({ title: label, subtitle: 'IT Server Nodes — Full Details', records: toRecords(itServers) });
+        return;
+      }
+      if (label === 'Open IT Tickets') {
+        const list = itTickets.filter(t => t.status !== 'Resolved' && t.status !== 'Closed');
+        setSelectedDetail({ title: label, subtitle: 'Active IT Support Tickets — Full Details', records: toRecords(list) });
+        return;
+      }
+      if (label === 'Security Score') {
+        setSelectedDetail({ title: label, subtitle: 'IT Security Checks — Full Details', records: toRecords(itSecurity) });
+        return;
+      }
+      setSelectedDetail({ title: label, subtitle: 'IT Applications — Full Details', records: toRecords(itApps) });
+    }
   };
 
   const exportAllKPIs = () => {
@@ -333,8 +414,12 @@ export default function CEOView({ state }: CEOViewProps) {
                   {filteredCards.map((card, idx) => (
                     <div
                       key={idx}
-                      onClick={'tab' in card && card.tab ? () => openOpsDrillDown(card.tab as OpsModalTab) : undefined}
-                      className={'tab' in card && card.tab ? 'cursor-pointer' : ''}
+                      onClick={() =>
+                        'tab' in card && card.tab
+                          ? openOpsDrillDown(card.tab as OpsModalTab)
+                          : openMetricDetail(dept.id, card.label)
+                      }
+                      className="cursor-pointer"
                     >
                       <KPICard
                         label={card.label}
@@ -350,6 +435,96 @@ export default function CEOView({ state }: CEOViewProps) {
           })}
         </div>
       </div>
+
+      {/* Metric Details Drill-Down Modal */}
+      {selectedDetail && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm"
+          onClick={() => setSelectedDetail(null)}
+        >
+          <div
+            className="bg-white dark:bg-slate-900 border border-cyan-500/30 rounded-2xl max-w-4xl w-full max-h-[82vh] flex flex-col shadow-2xl overflow-hidden"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-cyan-500/15 via-indigo-500/10 to-violet-500/15 border-b border-border">
+              <div>
+                <h4 className="text-base font-bold text-cyan-700 dark:text-cyan-300">{selectedDetail.title}</h4>
+                <p className="text-xs text-indigo-600/80 dark:text-indigo-300/80 font-medium">{selectedDetail.subtitle}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedDetail(null)}
+                className="p-1.5 rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 cursor-pointer transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="overflow-auto p-4">
+              {selectedDetail.records.length === 0 ? (
+                <p className="text-xs text-muted-foreground py-8 text-center">No records found.</p>
+              ) : (() => {
+                const keys: string[] = Array.from(
+                  new Set<string>(selectedDetail.records.flatMap(r => Object.keys(r)))
+                );
+                const formatKey = (k: string) =>
+                  k.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+                const formatVal = (v: unknown) => {
+                  if (v === null || v === undefined || v === '') return '-';
+                  if (typeof v === 'object') return JSON.stringify(v);
+                  return String(v);
+                };
+                const getCellStyle = (key: string, val: string) => {
+                  const lower = val.toLowerCase();
+                  if (['approved', 'operational', 'pass', 'resolved', 'closed', 'won', 'active', 'disbursed', 'fully delivered'].includes(lower)) {
+                    return 'inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300';
+                  }
+                  if (['pending', 'degraded', 'attention needed', 'in progress', 'under review', 'warning', 'rfq', 'raised'].includes(lower)) {
+                    return 'inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300';
+                  }
+                  if (['outage', 'critical', 'critical failure', 'rejected', 'lost', 'overdue'].includes(lower)) {
+                    return 'inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300';
+                  }
+                  if (key === 'id' || key.endsWith('_id') || key.includes('number')) {
+                    return 'font-mono font-semibold text-indigo-600 dark:text-indigo-400';
+                  }
+                  if (key.includes('amount') || key.includes('cost') || key.includes('value') || key.includes('budget') || key.includes('actual') || key.includes('outstanding')) {
+                    return 'font-semibold text-emerald-700 dark:text-emerald-400';
+                  }
+                  return 'text-slate-700 dark:text-slate-200';
+                };
+                return (
+                  <table className="w-full text-left border-collapse text-xs rounded-xl overflow-hidden">
+                    <thead>
+                      <tr className="bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-cyan-300 font-mono uppercase text-[10px] border-b border-border">
+                        {keys.map(k => (
+                          <th key={k} className="py-2.5 px-3 whitespace-nowrap">{formatKey(k)}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {selectedDetail.records.map((rec, rIdx) => (
+                        <tr
+                          key={rIdx}
+                          className="border-b border-border/50 even:bg-slate-50/80 dark:even:bg-slate-800/40 hover:bg-cyan-50/60 dark:hover:bg-cyan-950/30 transition-colors"
+                        >
+                          {keys.map(k => {
+                            const val = formatVal(rec[k]);
+                            return (
+                              <td key={k} className="py-2.5 px-3 whitespace-nowrap">
+                                <span className={getCellStyle(k, val)}>{val}</span>
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                );
+              })()}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Operations Drill-Down Modal */}
       <OpsDrillDownModal
