@@ -11,6 +11,19 @@ import {
   Maximize2, Download, Upload, Loader2
 } from 'lucide-react';
 import { uploadTrainingEvidenceFile } from '../lib/firebaseService';
+import * as XLSX from 'xlsx';
+
+function formatDateIN(value?: string): string {
+  if (!value) return '-';
+  const isoMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+  if (isoMatch) return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return value;
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const yyyy = d.getFullYear();
+  return `${dd}/${mm}/${yyyy}`;
+}
 
 interface TrainingViewProps {
   state: AppState;
@@ -1199,7 +1212,48 @@ export default function TrainingView({
               </select>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+                <Upload className="w-4 h-4" />
+                <span>Upload Excel (XLS/XLSX)</span>
+                <input
+                  type="file"
+                  accept=".xls,.xlsx"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    try {
+                      const buffer = await file.arrayBuffer();
+                      const workbook = XLSX.read(buffer, { type: 'array' });
+                      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                      const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet);
+                      if (rows.length > 0) {
+                        const importedPlans: TDPlan[] = rows.map((row, idx) => ({
+                          id: `PLAN-XLS-${Date.now()}-${idx}`,
+                          plan_name: String(row['Plan Name'] || row['plan_name'] || row['Title'] || `Imported Plan ${idx + 1}`),
+                          period_type: (String(row['Period Type'] || row['period_type'] || 'Annual') as TDPlan['period_type']),
+                          year: Number(row['Year'] || row['year'] || new Date().getFullYear()),
+                          unit_name: String(row['Unit'] || row['unit_name'] || row['Facility'] || ''),
+                          target_sessions: Number(row['Target Sessions'] || row['target_sessions'] || 12),
+                          completed_sessions: Number(row['Completed Sessions'] || row['completed_sessions'] || 0),
+                          status: (String(row['Status'] || row['status'] || 'Active') as TDPlan['status']),
+                          topics_covered: String(row['Topics'] || row['topics_covered'] || '')
+                            .split(',')
+                            .map((s) => s.trim())
+                            .filter(Boolean),
+                        }));
+                        onUpdateState((prev) => ({
+                          ...prev,
+                          tdPlans: [...importedPlans, ...(prev.tdPlans || [])],
+                        }));
+                      }
+                    } finally {
+                      e.target.value = '';
+                    }
+                  }}
+                />
+              </label>
               <button
                 onClick={() => setIsUnitFacilityModalOpen(true)}
                 className="px-3 py-2 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
@@ -1267,7 +1321,7 @@ export default function TrainingView({
                   </div>
                   <div>
                     <span className="text-slate-500 block text-[10px] font-semibold">Date</span>
-                    <strong className="text-slate-800 font-mono">{session.actual_date || session.planned_date}</strong>
+                    <strong className="text-slate-800 font-mono">{formatDateIN(session.actual_date || session.planned_date)}</strong>
                   </div>
                   <div>
                     <span className="text-slate-500 block text-[10px] font-semibold">Attendance</span>
@@ -1341,7 +1395,48 @@ export default function TrainingView({
                 Consolidated curriculum and schedule commitments across all clients and facilities.
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+                <Upload className="w-4 h-4" />
+                <span>Upload Excel (XLS/XLSX)</span>
+                <input
+                  type="file"
+                  accept=".xls,.xlsx"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    try {
+                      const buffer = await file.arrayBuffer();
+                      const workbook = XLSX.read(buffer, { type: 'array' });
+                      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                      const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet);
+                      if (rows.length > 0) {
+                        const importedPlans: TDPlan[] = rows.map((row, idx) => ({
+                          id: `PLAN-XLS-${Date.now()}-${idx}`,
+                          plan_name: String(row['Plan Name'] || row['plan_name'] || row['Title'] || `Imported Plan ${idx + 1}`),
+                          period_type: (String(row['Period Type'] || row['period_type'] || 'Annual') as TDPlan['period_type']),
+                          year: Number(row['Year'] || row['year'] || new Date().getFullYear()),
+                          unit_name: String(row['Unit'] || row['unit_name'] || row['Facility'] || ''),
+                          target_sessions: Number(row['Target Sessions'] || row['target_sessions'] || 12),
+                          completed_sessions: Number(row['Completed Sessions'] || row['completed_sessions'] || 0),
+                          status: (String(row['Status'] || row['status'] || 'Active') as TDPlan['status']),
+                          topics_covered: String(row['Topics'] || row['topics_covered'] || '')
+                            .split(',')
+                            .map((s) => s.trim())
+                            .filter(Boolean),
+                        }));
+                        onUpdateState((prev) => ({
+                          ...prev,
+                          tdPlans: [...importedPlans, ...(prev.tdPlans || [])],
+                        }));
+                      }
+                    } finally {
+                      e.target.value = '';
+                    }
+                  }}
+                />
+              </label>
               <button
                 onClick={() => setIsUnitFacilityModalOpen(true)}
                 className="px-3.5 py-2 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
@@ -2343,40 +2438,64 @@ export default function TrainingView({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-slate-700 font-semibold mb-1">Unit / Client Facility *</label>
-                  <select
-                    value={selectedUnitFacility || sessionForm.unit_or_client}
+                  <input
+                    type="text"
+                    required
+                    list="unit-facility-options"
+                    placeholder="Type or select Unit / Client Facility..."
+                    value={sessionForm.unit_or_client || ''}
                     onChange={(e) => {
                       const val = e.target.value;
                       setSelectedUnitFacility(val);
                       setSessionForm((prev) => ({ ...prev, unit_or_client: val }));
                     }}
                     className="w-full bg-sky-50/50 border border-sky-200 rounded-xl p-2.5 text-slate-800 focus:bg-white focus:border-sky-500"
-                  >
-                    <option value="">Select Unit / Client Facility</option>
-                    <option value="BMCRI">BMCRI</option>
-                    <option value="IT-BT">IT-BT</option>
-                    <option value="IIMB">IIMB</option>
-                    <option value="Institution">Institution</option>
-                  </select>
+                  />
+                  <datalist id="unit-facility-options">
+                    {Array.from(
+                      new Set([
+                        ...facilityUnitsList.map((f) => f.name),
+                        'BMCRI',
+                        'IT-BT',
+                        'IIMB',
+                        'Institution',
+                      ])
+                    ).map((name) => (
+                      <option key={name} value={name} />
+                    ))}
+                  </datalist>
                 </div>
                 <div>
                   <label className="block text-slate-700 font-semibold mb-1">Training Topic *</label>
-                  <select
+                  <input
+                    type="text"
+                    required
+                    list="training-topic-options"
+                    placeholder="Type or select Training Topic..."
                     value={sessionForm.topic || ''}
                     onChange={(e) => setSessionForm((prev) => ({ ...prev, topic: e.target.value }))}
                     className="w-full bg-sky-50/50 border border-sky-200 rounded-xl p-2.5 text-slate-800 focus:bg-white focus:border-sky-500"
-                  >
-                    <option value="">Select Training Topic</option>
+                  />
+                  <datalist id="training-topic-options">
                     {masterTopics.map((t) => (
-                      <option key={t.id} value={t.topic_name}>
-                        {t.topic_name}
-                      </option>
+                      <option key={t.id} value={t.topic_name} />
                     ))}
-                  </select>
+                  </datalist>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                  <label className="block text-slate-700 mb-1 font-semibold">Department *</label>
+                  <select
+                    value={(sessionForm as any).department || 'Security'}
+                    onChange={(e) => setSessionForm({ ...sessionForm, department: e.target.value } as any)}
+                    className="w-full bg-sky-50/50 border border-sky-200 rounded-xl p-2.5 text-slate-800 focus:bg-white focus:border-sky-500"
+                  >
+                    <option value="Security">Security</option>
+                    <option value="Housekeeping (HK)">Housekeeping (HK)</option>
+                  </select>
+                </div>
                 <div>
                   <label className="block text-slate-700 mb-1 font-semibold">Category</label>
                   <select
