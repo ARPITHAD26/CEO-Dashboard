@@ -1317,13 +1317,31 @@ export default function TrainingView({
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200">
                     {session.category}
                   </span>
-                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
-                    session.status === 'Completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-300' :
-                    session.status === 'Postponed' ? 'bg-amber-50 text-amber-700 border-amber-300' :
-                    'bg-sky-50 text-sky-700 border-sky-300'
-                  }`}>
-                    {session.status}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                      session.status === 'Completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-300' :
+                      session.status === 'Postponed' ? 'bg-amber-50 text-amber-700 border-amber-300' :
+                      'bg-sky-50 text-sky-700 border-sky-300'
+                    }`}>
+                      {session.status}
+                    </span>
+                    <button
+                      type="button"
+                      title="Delete session"
+                      aria-label={`Delete ${session.topic}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (!window.confirm(`Delete training session "${session.topic}"?`)) return;
+                        onUpdateState((prev) => ({
+                          ...prev,
+                          trainingSessions: (prev.trainingSessions || []).filter((s) => s.id !== session.id),
+                        }));
+                      }}
+                      className="p-1 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
 
                 <div>
