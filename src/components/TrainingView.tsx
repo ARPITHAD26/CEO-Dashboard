@@ -1226,28 +1226,45 @@ export default function TrainingView({
                     try {
                       const buffer = await file.arrayBuffer();
                       const workbook = XLSX.read(buffer, { type: 'array' });
-                      const sheet = workbook.Sheets[workbook.SheetNames[0]];
-                      const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet);
-                      if (rows.length > 0) {
-                        const importedPlans: TDPlan[] = rows.map((row, idx) => ({
-                          id: `PLAN-XLS-${Date.now()}-${idx}`,
-                          plan_name: String(row['Plan Name'] || row['plan_name'] || row['Title'] || `Imported Plan ${idx + 1}`),
-                          period_type: (String(row['Period Type'] || row['period_type'] || 'Annual') as TDPlan['period_type']),
-                          year: Number(row['Year'] || row['year'] || new Date().getFullYear()),
-                          unit_name: String(row['Unit'] || row['unit_name'] || row['Facility'] || ''),
-                          target_sessions: Number(row['Target Sessions'] || row['target_sessions'] || 12),
-                          completed_sessions: Number(row['Completed Sessions'] || row['completed_sessions'] || 0),
-                          status: (String(row['Status'] || row['status'] || 'Active') as TDPlan['status']),
-                          topics_covered: String(row['Topics'] || row['topics_covered'] || '')
-                            .split(',')
-                            .map((s) => s.trim())
-                            .filter(Boolean),
-                        }));
-                        onUpdateState((prev) => ({
-                          ...prev,
-                          tdPlans: [...importedPlans, ...(prev.tdPlans || [])],
-                        }));
+                      const sheetName = workbook.SheetNames[0];
+                      if (!sheetName) {
+                        window.alert('The uploaded Excel file has no sheets.');
+                        return;
                       }
+                      const sheet = workbook.Sheets[sheetName];
+                      const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '' });
+                      if (rows.length === 0) {
+                        window.alert('No data rows found in the first sheet of the Excel file.');
+                        return;
+                      }
+                      const importedSessions: TrainingSession[] = rows.map((row, idx) => {
+                        const rawDate = row['Date'] || row['date'] || row['Session Date'] || '';
+                        const dateStr = typeof rawDate === 'number'
+                          ? new Date(Math.round((rawDate - 25569) * 86400 * 1000)).toISOString().slice(0, 10)
+                          : String(rawDate || new Date().toISOString().slice(0, 10));
+                        return {
+                          id: `TRN-XLS-${Date.now()}-${idx}`,
+                          title: String(row['Topic'] || row['Title'] || row['Training Topic'] || row['title'] || row['Plan Name'] || `Imported Session ${idx + 1}`),
+                          category: (String(row['Category'] || row['category'] || 'Compliance') as TrainingSession['category']),
+                          unit_name: String(row['Unit'] || row['Facility'] || row['Client'] || row['unit_name'] || 'General Unit'),
+                          trainer_name: String(row['Trainer'] || row['trainer_name'] || 'Assigned Trainer'),
+                          date: dateStr,
+                          duration_hours: Number(row['Duration'] || row['duration_hours'] || 2) || 2,
+                          participants_target: Number(row['Participants'] || row['Target'] || row['participants_target'] || 20) || 20,
+                          participants_attended: Number(row['Attended'] || row['participants_attended'] || 0) || 0,
+                          evaluation_pass_rate: Number(row['Pass Rate'] || row['evaluation_pass_rate'] || 0) || 0,
+                          status: (String(row['Status'] || row['status'] || 'Planned') as TrainingSession['status']),
+                          remarks: String(row['Remarks'] || row['remarks'] || ''),
+                        };
+                      });
+                      onUpdateState((prev) => ({
+                        ...prev,
+                        trainingSessions: [...importedSessions, ...(prev.trainingSessions || [])],
+                      }));
+                      window.alert(`Imported ${importedSessions.length} training session(s) from ${file.name}.`);
+                    } catch (err) {
+                      console.error('Excel upload failed:', err);
+                      window.alert('Failed to read Excel file. Please ensure it is a valid .xls or .xlsx file.');
                     } finally {
                       e.target.value = '';
                     }
@@ -1409,28 +1426,45 @@ export default function TrainingView({
                     try {
                       const buffer = await file.arrayBuffer();
                       const workbook = XLSX.read(buffer, { type: 'array' });
-                      const sheet = workbook.Sheets[workbook.SheetNames[0]];
-                      const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet);
-                      if (rows.length > 0) {
-                        const importedPlans: TDPlan[] = rows.map((row, idx) => ({
-                          id: `PLAN-XLS-${Date.now()}-${idx}`,
-                          plan_name: String(row['Plan Name'] || row['plan_name'] || row['Title'] || `Imported Plan ${idx + 1}`),
-                          period_type: (String(row['Period Type'] || row['period_type'] || 'Annual') as TDPlan['period_type']),
-                          year: Number(row['Year'] || row['year'] || new Date().getFullYear()),
-                          unit_name: String(row['Unit'] || row['unit_name'] || row['Facility'] || ''),
-                          target_sessions: Number(row['Target Sessions'] || row['target_sessions'] || 12),
-                          completed_sessions: Number(row['Completed Sessions'] || row['completed_sessions'] || 0),
-                          status: (String(row['Status'] || row['status'] || 'Active') as TDPlan['status']),
-                          topics_covered: String(row['Topics'] || row['topics_covered'] || '')
-                            .split(',')
-                            .map((s) => s.trim())
-                            .filter(Boolean),
-                        }));
-                        onUpdateState((prev) => ({
-                          ...prev,
-                          tdPlans: [...importedPlans, ...(prev.tdPlans || [])],
-                        }));
+                      const sheetName = workbook.SheetNames[0];
+                      if (!sheetName) {
+                        window.alert('The uploaded Excel file has no sheets.');
+                        return;
                       }
+                      const sheet = workbook.Sheets[sheetName];
+                      const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '' });
+                      if (rows.length === 0) {
+                        window.alert('No data rows found in the first sheet of the Excel file.');
+                        return;
+                      }
+                      const importedSessions: TrainingSession[] = rows.map((row, idx) => {
+                        const rawDate = row['Date'] || row['date'] || row['Session Date'] || '';
+                        const dateStr = typeof rawDate === 'number'
+                          ? new Date(Math.round((rawDate - 25569) * 86400 * 1000)).toISOString().slice(0, 10)
+                          : String(rawDate || new Date().toISOString().slice(0, 10));
+                        return {
+                          id: `TRN-XLS-${Date.now()}-${idx}`,
+                          title: String(row['Topic'] || row['Title'] || row['Training Topic'] || row['title'] || row['Plan Name'] || `Imported Session ${idx + 1}`),
+                          category: (String(row['Category'] || row['category'] || 'Compliance') as TrainingSession['category']),
+                          unit_name: String(row['Unit'] || row['Facility'] || row['Client'] || row['unit_name'] || 'General Unit'),
+                          trainer_name: String(row['Trainer'] || row['trainer_name'] || 'Assigned Trainer'),
+                          date: dateStr,
+                          duration_hours: Number(row['Duration'] || row['duration_hours'] || 2) || 2,
+                          participants_target: Number(row['Participants'] || row['Target'] || row['participants_target'] || 20) || 20,
+                          participants_attended: Number(row['Attended'] || row['participants_attended'] || 0) || 0,
+                          evaluation_pass_rate: Number(row['Pass Rate'] || row['evaluation_pass_rate'] || 0) || 0,
+                          status: (String(row['Status'] || row['status'] || 'Planned') as TrainingSession['status']),
+                          remarks: String(row['Remarks'] || row['remarks'] || ''),
+                        };
+                      });
+                      onUpdateState((prev) => ({
+                        ...prev,
+                        trainingSessions: [...importedSessions, ...(prev.trainingSessions || [])],
+                      }));
+                      window.alert(`Imported ${importedSessions.length} training session(s) from ${file.name}.`);
+                    } catch (err) {
+                      console.error('Excel upload failed:', err);
+                      window.alert('Failed to read Excel file. Please ensure it is a valid .xls or .xlsx file.');
                     } finally {
                       e.target.value = '';
                     }
