@@ -1232,7 +1232,10 @@ export default function TrainingView({
                         return;
                       }
                       const sheet = workbook.Sheets[sheetName];
-                      const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '' });
+                      const rawRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '' });
+                      const rows = rawRows.filter((row) =>
+                        Object.values(row).some((val) => String(val ?? '').trim() !== '')
+                      );
                       if (rows.length === 0) {
                         window.alert('No data rows found in the first sheet of the Excel file.');
                         return;
@@ -1451,7 +1454,10 @@ export default function TrainingView({
                         return;
                       }
                       const sheet = workbook.Sheets[sheetName];
-                      const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '' });
+                      const rawRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '' });
+                      const rows = rawRows.filter((row) =>
+                        Object.values(row).some((val) => String(val ?? '').trim() !== '')
+                      );
                       if (rows.length === 0) {
                         window.alert('No data rows found in the first sheet of the Excel file.');
                         return;
