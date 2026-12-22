@@ -1237,29 +1237,30 @@ export default function TrainingView({
                         window.alert('No data rows found in the first sheet of the Excel file.');
                         return;
                       }
-                      const importedSessions: TrainingSession[] = rows.map((row, idx) => {
-                        const rawDate = row['Date'] || row['date'] || row['Session Date'] || '';
+                      const importedSessions = rows.map((row, idx) => {
+                        const rawDate = row['Date'] || row['date'] || row['Session Date'] || row['Planned Date'] || '';
                         const dateStr = typeof rawDate === 'number'
                           ? new Date(Math.round((rawDate - 25569) * 86400 * 1000)).toISOString().slice(0, 10)
                           : String(rawDate || new Date().toISOString().slice(0, 10));
+                        const statusVal = String(row['Status'] || row['status'] || 'Planned') as 'Planned' | 'Completed' | 'Postponed';
                         return {
                           id: `TRN-XLS-${Date.now()}-${idx}`,
-                          title: String(row['Topic'] || row['Title'] || row['Training Topic'] || row['title'] || row['Plan Name'] || `Imported Session ${idx + 1}`),
-                          category: (String(row['Category'] || row['category'] || 'Compliance') as TrainingSession['category']),
-                          unit_name: String(row['Unit'] || row['Facility'] || row['Client'] || row['unit_name'] || 'General Unit'),
-                          trainer_name: String(row['Trainer'] || row['trainer_name'] || 'Assigned Trainer'),
-                          date: dateStr,
-                          duration_hours: Number(row['Duration'] || row['duration_hours'] || 2) || 2,
-                          participants_target: Number(row['Participants'] || row['Target'] || row['participants_target'] || 20) || 20,
-                          participants_attended: Number(row['Attended'] || row['participants_attended'] || 0) || 0,
-                          evaluation_pass_rate: Number(row['Pass Rate'] || row['evaluation_pass_rate'] || 0) || 0,
-                          status: (String(row['Status'] || row['status'] || 'Planned') as TrainingSession['status']),
+                          topic: String(row['Topic'] || row['Title'] || row['Training Topic'] || row['title'] || row['Plan Name'] || `Imported Session ${idx + 1}`),
+                          category: String(row['Category'] || row['category'] || 'Mandatory Compliance'),
+                          unit_or_client: String(row['Unit'] || row['Facility'] || row['Client'] || row['unit_name'] || 'General Unit'),
+                          trainer: String(row['Trainer'] || row['trainer_name'] || 'Assigned Trainer'),
+                          planned_date: dateStr,
+                          actual_date: statusVal === 'Completed' ? dateStr : undefined,
+                          target_participants: Number(row['Participants'] || row['Target'] || row['participants_target'] || 20) || 20,
+                          attended_participants: Number(row['Attended'] || row['participants_attended'] || 0) || 0,
+                          pass_pct: Number(row['Pass Rate'] || row['evaluation_pass_rate'] || 100) || 100,
+                          status: statusVal,
                           remarks: String(row['Remarks'] || row['remarks'] || ''),
                         };
                       });
                       onUpdateState((prev) => ({
                         ...prev,
-                        trainingSessions: [...importedSessions, ...(prev.trainingSessions || [])],
+                        tdSessions: [...importedSessions, ...(prev.tdSessions || [])],
                       }));
                       window.alert(`Imported ${importedSessions.length} training session(s) from ${file.name}.`);
                     } catch (err) {
@@ -1334,7 +1335,7 @@ export default function TrainingView({
                         if (!window.confirm(`Delete training session "${session.topic}"?`)) return;
                         onUpdateState((prev) => ({
                           ...prev,
-                          trainingSessions: (prev.trainingSessions || []).filter((s) => s.id !== session.id),
+                          tdSessions: (prev.tdSessions || []).filter((s) => s.id !== session.id),
                         }));
                       }}
                       className="p-1 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
@@ -1455,29 +1456,30 @@ export default function TrainingView({
                         window.alert('No data rows found in the first sheet of the Excel file.');
                         return;
                       }
-                      const importedSessions: TrainingSession[] = rows.map((row, idx) => {
-                        const rawDate = row['Date'] || row['date'] || row['Session Date'] || '';
+                      const importedSessions = rows.map((row, idx) => {
+                        const rawDate = row['Date'] || row['date'] || row['Session Date'] || row['Planned Date'] || '';
                         const dateStr = typeof rawDate === 'number'
                           ? new Date(Math.round((rawDate - 25569) * 86400 * 1000)).toISOString().slice(0, 10)
                           : String(rawDate || new Date().toISOString().slice(0, 10));
+                        const statusVal = String(row['Status'] || row['status'] || 'Planned') as 'Planned' | 'Completed' | 'Postponed';
                         return {
                           id: `TRN-XLS-${Date.now()}-${idx}`,
-                          title: String(row['Topic'] || row['Title'] || row['Training Topic'] || row['title'] || row['Plan Name'] || `Imported Session ${idx + 1}`),
-                          category: (String(row['Category'] || row['category'] || 'Compliance') as TrainingSession['category']),
-                          unit_name: String(row['Unit'] || row['Facility'] || row['Client'] || row['unit_name'] || 'General Unit'),
-                          trainer_name: String(row['Trainer'] || row['trainer_name'] || 'Assigned Trainer'),
-                          date: dateStr,
-                          duration_hours: Number(row['Duration'] || row['duration_hours'] || 2) || 2,
-                          participants_target: Number(row['Participants'] || row['Target'] || row['participants_target'] || 20) || 20,
-                          participants_attended: Number(row['Attended'] || row['participants_attended'] || 0) || 0,
-                          evaluation_pass_rate: Number(row['Pass Rate'] || row['evaluation_pass_rate'] || 0) || 0,
-                          status: (String(row['Status'] || row['status'] || 'Planned') as TrainingSession['status']),
+                          topic: String(row['Topic'] || row['Title'] || row['Training Topic'] || row['title'] || row['Plan Name'] || `Imported Session ${idx + 1}`),
+                          category: String(row['Category'] || row['category'] || 'Mandatory Compliance'),
+                          unit_or_client: String(row['Unit'] || row['Facility'] || row['Client'] || row['unit_name'] || 'General Unit'),
+                          trainer: String(row['Trainer'] || row['trainer_name'] || 'Assigned Trainer'),
+                          planned_date: dateStr,
+                          actual_date: statusVal === 'Completed' ? dateStr : undefined,
+                          target_participants: Number(row['Participants'] || row['Target'] || row['participants_target'] || 20) || 20,
+                          attended_participants: Number(row['Attended'] || row['participants_attended'] || 0) || 0,
+                          pass_pct: Number(row['Pass Rate'] || row['evaluation_pass_rate'] || 100) || 100,
+                          status: statusVal,
                           remarks: String(row['Remarks'] || row['remarks'] || ''),
                         };
                       });
                       onUpdateState((prev) => ({
                         ...prev,
-                        trainingSessions: [...importedSessions, ...(prev.trainingSessions || [])],
+                        tdSessions: [...importedSessions, ...(prev.tdSessions || [])],
                       }));
                       window.alert(`Imported ${importedSessions.length} training session(s) from ${file.name}.`);
                     } catch (err) {
