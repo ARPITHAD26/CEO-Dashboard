@@ -2655,20 +2655,87 @@ export default function TrainingView({
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-sky-100">
-                <button
-                  type="button"
-                  onClick={() => setIsSessionModalOpen(false)}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-semibold cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-xl font-bold flex items-center gap-2 shadow-md shadow-sky-500/20 cursor-pointer"
-                >
-                  <Check className="w-4 h-4" /> Save Session Record
-                </button>
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-sky-100">
+                <label className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+                  <Upload className="w-4 h-4" />
+                  <span>Upload Excel / PDF</span>
+                  <input
+                    type="file"
+                    accept=".xls,.xlsx,.pdf"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      try {
+                        if (file.name.toLowerCase().endsWith('.pdf')) {
+                          setSessionForm((prev) => ({
+                            ...prev,
+                            remarks: prev.remarks
+                              ? `${prev.remarks}\nAttached PDF: ${file.name}`
+                              : `Attached PDF: ${file.name}`,
+                          }));
+                          window.alert(`PDF "${file.name}" attached to session remarks.`);
+                        } else {
+                          const buffer = await file.arrayBuffer();
+                          const workbook = XLSX.read(buffer, { type: 'array' });
+                          const sheetName = workbook.SheetNames[0];
+                          if (!sheetName) {
+                            window.alert('The uploaded Excel file has no sheets.');
+                            return;
+                          }
+                          const sheet = workbook.Sheets[sheetName];
+                          const rawRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '' });
+                          const rows = rawRows.filter((row) =>
+                            Object.values(row).some((val) => String(val ?? '').trim() !== '')
+                          );
+                          if (rows.length === 0) {
+                            window.alert('No data rows found in the first sheet of the Excel file.');
+                            return;
+                          }
+                          const row = rows[0];
+                          const rawDate = row['Date'] || row['date'] || row['Session Date'] || row['Actual Date'] || '';
+                          const dateStr = typeof rawDate === 'number'
+                            ? new Date(Math.round((rawDate - 25569) * 86400 * 1000)).toISOString().slice(0, 10)
+                            : String(rawDate || sessionForm.actual_date);
+                          setSessionForm((prev) => ({
+                            ...prev,
+                            unit_or_client: String(row['Unit'] || row['Facility'] || row['Client'] || row['unit_name'] || prev.unit_or_client || ''),
+                            topic: String(row['Topic'] || row['Title'] || row['Training Topic'] || row['title'] || prev.topic || ''),
+                            category: String(row['Category'] || row['category'] || prev.category || 'Hospital Protocol'),
+                            trainer: String(row['Trainer'] || row['trainer_name'] || prev.trainer || ''),
+                            actual_date: dateStr,
+                            target_participants: Number(row['Participants'] || row['Target'] || row['participants_target'] || prev.target_participants) || prev.target_participants,
+                            attended_participants: Number(row['Attended'] || row['participants_attended'] || prev.attended_participants) || prev.attended_participants,
+                            passed_count: Number(row['Passed'] || row['passed_count'] || prev.passed_count) || prev.passed_count,
+                            remarks: String(row['Remarks'] || row['remarks'] || prev.remarks || ''),
+                            follow_up_action: String(row['Follow-up'] || row['Follow-up Action'] || row['follow_up_action'] || prev.follow_up_action || ''),
+                          }));
+                          window.alert(`Loaded session details from "${file.name}".`);
+                        }
+                      } catch (err) {
+                        console.error('File upload failed:', err);
+                        window.alert('Failed to read file. Please ensure it is a valid .xls, .xlsx, or .pdf file.');
+                      } finally {
+                        e.target.value = '';
+                      }
+                    }}
+                  />
+                </label>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setIsSessionModalOpen(false)}
+                    className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-semibold cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-5 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-xl font-bold flex items-center gap-2 shadow-md shadow-sky-500/20 cursor-pointer"
+                  >
+                    <Check className="w-4 h-4" /> Save Session Record
+                  </button>
+                </div>
               </div>
             </form>
           </div>
