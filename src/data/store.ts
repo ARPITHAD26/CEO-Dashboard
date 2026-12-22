@@ -10,7 +10,7 @@ const LOCAL_STORAGE_KEY = 'spoorthy_ceo_dashboard_db_v3';
 
 export function getInitialState(): AppState {
   const localDb = localStorage.getItem(LOCAL_STORAGE_KEY);
-  if (localDb) {
+  if (localDb && localDb !== 'undefined' && localDb !== 'null') {
     try {
       const parsed = JSON.parse(localDb);
       if (parsed) {
@@ -64,7 +64,11 @@ export function getInitialState(): AppState {
 }
 
 export function saveState(state: AppState) {
-  localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
+  if (!state) return;
+  const serialized = JSON.stringify(state);
+  if (serialized) {
+    localStorage.setItem(LOCAL_STORAGE_KEY, serialized);
+  }
   // Persist to backend DB asynchronously
   persistState(state);
 }
