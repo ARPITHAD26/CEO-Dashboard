@@ -400,9 +400,6 @@ export default function HRView({
                   Workforce Operations Control Tower
                 </span>
               </h1>
-              <p className="text-sky-100 text-xs sm:text-sm mt-1 max-w-2xl leading-relaxed">
-                Centralized functional data governance across Workforce Strength, Recruitment Pipelines, Attendance, Billing Support Lifecycles, Client Complaints, Field Site Visits, Uniform/ID Checks, and PF/ESI Compliance.
-              </p>
             </div>
           </div>
 
