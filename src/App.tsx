@@ -678,67 +678,6 @@ export default function App() {
             >
               {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-cyan-500" />}
             </button>
-
-            {/* User chip & Sign Out */}
-            <div className="flex items-center gap-2.5 pl-2 border-l border-slate-800">
-              {currentUser.role === 'CEO' && activeTab !== 'Admin' && (
-                <img
-                  src="/ceo-profile.jpg"
-                  alt="CEO"
-                  className="w-8 h-8 rounded-lg object-cover object-top border border-amber-400/50 shadow-xs"
-                  style={{ imageRendering: '-webkit-optimize-contrast' }}
-                />
-              )}
-              {currentUser.role === 'Chief Learning & IT Infrastructure' && activeTab !== 'Admin' && (
-                <img
-                  src="/training-head-profile.jpg"
-                  alt="Chief Learning & IT Infrastructure"
-                  className="w-8 h-8 rounded-lg object-cover object-top border border-fuchsia-400/50 shadow-xs"
-                  style={{ imageRendering: '-webkit-optimize-contrast' }}
-                />
-              )}
-              {currentUser.role === 'Finance Head' && activeTab !== 'Admin' && (
-                <img
-                  src="/finance-head-profile.jpg"
-                  alt="Finance Head"
-                  className="w-8 h-8 rounded-lg object-cover object-top border border-emerald-400/50 shadow-xs"
-                  style={{ imageRendering: '-webkit-optimize-contrast' }}
-                />
-              )}
-              {currentUser.role === 'HR Head' && activeTab !== 'Admin' && (
-                <img
-                  src="/hr-head-profile.jpg"
-                  alt="HR Head"
-                  className="w-8 h-8 rounded-lg object-cover object-top border border-amber-400/50 shadow-xs"
-                  style={{ imageRendering: '-webkit-optimize-contrast' }}
-                />
-              )}
-              {currentUser.role === 'BD Head' && activeTab !== 'Admin' && (
-                <img
-                  src="/bd-head-profile.jpg"
-                  alt="BD Head"
-                  className="w-8 h-8 rounded-lg object-cover object-top border border-sky-400/50 shadow-xs"
-                  style={{ imageRendering: '-webkit-optimize-contrast' }}
-                />
-              )}
-              {currentUser.role === 'Procurement Head' && activeTab !== 'Admin' && (
-                <img
-                  src="/procurement-head-profile.jpg?v=20261106"
-                  alt="Procurement Head"
-                  className="w-8 h-8 rounded-lg object-cover object-top border border-cyan-400/50 shadow-xs"
-                  style={{ imageRendering: '-webkit-optimize-contrast' }}
-                />
-              )}
-              <div className="hidden sm:flex flex-col text-right">
-                <span className="text-xs font-bold text-slate-200 truncate max-w-[130px]" title={currentUser.name}>
-                  {currentUser.name}
-                </span>
-                <span className={`text-[9px] font-mono font-bold uppercase ${isFullAccessUser ? 'text-emerald-400' : 'text-amber-400'
-                  }`}>
-                  {isFullAccessUser ? 'Full Access' : currentUser.role}
-                </span>
-              </div>
-            </div>
           </div>
         </header>
 
