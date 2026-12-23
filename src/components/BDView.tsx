@@ -54,7 +54,7 @@ export default function BDView({
   const allTabs: { id: TabType; label: string; icon: any; badge?: number }[] = [
     { id: 'crm-dashboard', label: 'President CRM Dashboard', icon: LayoutDashboard },
     { id: 'crm-calendar', label: 'Executive Diary & Calendar', icon: Calendar, badge: pendingDiaryTasks + todayMeetingCount },
-    { id: 'crm-leads', label: '360° Lead Manager', icon: Users, badge: (state.crmLeads || []).length },
+    { id: 'crm-leads', label: 'Lead Manager', icon: Users, badge: (state.crmLeads || []).length },
     { id: 'crm-requirements', label: 'Manpower Demands', icon: Briefcase, badge: (state.crmRequirements || []).length },
     { id: 'crm-followups', label: 'Follow-ups & Actions', icon: PhoneCall, badge: (state.crmFollowUps || []).filter(f => f.status === 'Pending').length },
     { id: 'crm-visits-meetings', label: 'Visits & Meetings', icon: Compass },
