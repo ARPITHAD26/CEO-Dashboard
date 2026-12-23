@@ -738,14 +738,6 @@ export default function App() {
                   {isFullAccessUser ? 'Full Access' : currentUser.role}
                 </span>
               </div>
-              <button
-                onClick={handleSignOut}
-                id="header-signout-btn"
-                className="p-2 rounded-xl bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 text-rose-300 transition flex items-center justify-center"
-                title={`Sign Out (${currentUser.role})`}
-              >
-                <LogOut className="w-4 h-4 text-rose-400" />
-              </button>
             </div>
           </div>
         </header>
