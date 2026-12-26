@@ -385,10 +385,6 @@ export default function HRView({
 
             <div>
               <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                <span className="px-2.5 py-0.5 bg-white/20 text-white border border-white/30 rounded-full text-xs font-semibold tracking-wider uppercase flex items-center gap-1.5">
-                  <Briefcase className="w-3.5 h-3.5 text-sky-200" />
-                  CEO Dashboard – HR Functional Inputs (Draft V1)
-                </span>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   Live Operational Oversight
@@ -396,9 +392,6 @@ export default function HRView({
               </div>
               <h1 className="text-2xl lg:text-3xl font-extrabold text-white tracking-tight flex items-center gap-2.5 flex-wrap">
                 <span>HR Head</span>
-                <span className="text-xs sm:text-sm font-semibold text-sky-100 font-sans tracking-normal bg-white/10 px-2.5 py-1 rounded-lg border border-white/20">
-                  Workforce Operations Control Tower
-                </span>
               </h1>
             </div>
           </div>

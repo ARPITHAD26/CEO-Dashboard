@@ -1,4 +1,5 @@
 import express from "express";
+import os from "node:os";
 import path from "path";
 import { promises as fs } from "node:fs";
 import { randomUUID } from "node:crypto";
@@ -521,6 +522,16 @@ async function startServer() {
 
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`Executive DSS Server running on port ${PORT}`);
+    console.log(`  Local:   http://localhost:${PORT}`);
+    const nets = os.networkInterfaces();
+    for (const ifaceList of Object.values(nets)) {
+      if (!ifaceList) continue;
+      for (const iface of ifaceList) {
+        if (iface.family === "IPv4" && !iface.internal) {
+          console.log(`  Network: http://${iface.address}:${PORT}`);
+        }
+      }
+    }
   });
 }
 
