@@ -44,14 +44,14 @@ export default function HRView({
   subRoleName 
 }: HRViewProps) {
   const allTabs: { id: HRSubTab; label: string; icon: any; badge?: string }[] = [
-    { id: 'ceo_functional', label: 'CEO Dashboard – HR Inputs', icon: Briefcase, badge: 'Draft V1' },
-    { id: 'workforce', label: 'Workforce Position', icon: Users, badge: '6,420 Active' },
-    { id: 'recruitment', label: 'Recruitment & Cost', icon: Search, badge: '₹3.45L' },
-    { id: 'attendance_billing', label: 'Attendance & Billing', icon: Calendar, badge: '92% Billed' },
-    { id: 'client_complaints', label: 'Client Complaints', icon: AlertCircle, badge: '3 Open' },
-    { id: 'site_visits', label: 'Field Site Visits', icon: MapPin, badge: '24 Visits' },
-    { id: 'compliance_statutory', label: 'Uniform, ID & PF/ESI', icon: ShieldCheck, badge: '97% OK' },
-    { id: 'it_definitions', label: 'IT Data Definitions', icon: FileText, badge: '12 Metrics' },
+    { id: 'ceo_functional', label: 'CEO Dashboard – HR Inputs', icon: Briefcase },
+    { id: 'workforce', label: 'Workforce Position', icon: Users, badge: `${state.employees?.length || 0} Active` },
+    { id: 'recruitment', label: 'Recruitment & Cost', icon: Search, badge: `${(state.hrRequisitions || []).length} Reqs` },
+    { id: 'attendance_billing', label: 'Attendance & Billing', icon: Calendar, badge: `${(state.hrBillingSupports || []).length} Sites` },
+    { id: 'client_complaints', label: 'Client Complaints', icon: AlertCircle, badge: `${(state.hrClientComplaints || []).filter(c => c.status !== 'Closed').length} Open` },
+    { id: 'site_visits', label: 'Field Site Visits', icon: MapPin, badge: `${(state.hrSiteVisits || []).length} Visits` },
+    { id: 'compliance_statutory', label: 'Uniform, ID & PF/ESI', icon: ShieldCheck, badge: `${(state.hrUniformIdChecks || []).length} Checks` },
+    { id: 'it_definitions', label: 'IT Data Definitions', icon: FileText, badge: `${(state.hrDataDefinitions || []).length} Metrics` },
     { id: 'employees', label: 'Staff Roster Directory', icon: Users },
     { id: 'leaves', label: 'Leave Requests', icon: CheckCircle },
     { id: 'disciplinary', label: 'Disciplinary Cases', icon: AlertTriangle },
@@ -247,8 +247,8 @@ export default function HRView({
       hrSiteVisits: [newVisit, ...(state.hrSiteVisits || [])]
     };
 
-    logAuditEntry(nextState, currentUserEmail, 'CREATE', 'HRSiteVisit', newVisitId, `Logged HR field site visit at ${newVisit.site_name}`);
-    onUpdateState(nextState);
+    const auditedState = logAuditEntry(nextState, currentUserEmail, 'CREATE', 'HRSiteVisit', newVisitId, `Logged HR field site visit at ${newVisit.site_name}`);
+    onUpdateState(auditedState);
     setIsSiteVisitModalOpen(false);
     triggerSuccess(`Site visit at ${newVisit.site_name} saved with evidence!`);
   };
@@ -501,7 +501,7 @@ export default function HRView({
                     onClick={() => openDrilldown('workforce', 'Workforce Active Strength', 'Client → Site/Unit → Role Category', hrWorkforceRecords)}
                     className="text-2xl font-bold text-slate-900 tracking-tight mt-2 cursor-pointer hover:text-sky-600 flex items-baseline gap-1"
                   >
-                    <span>6,420</span>
+                    <span>{state.employees?.length || 0}</span>
                     <span className="text-xs font-normal text-slate-500">Employees</span>
                   </div>
                   <div className="text-[11px] text-slate-600 space-y-1 mt-2 pt-2 border-t border-sky-200/60">

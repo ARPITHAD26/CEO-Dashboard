@@ -9,48 +9,15 @@ export { getSeedState, getEmptyState };
 const LOCAL_STORAGE_KEY = 'spoorthy_ceo_dashboard_db_v3';
 
 export function getInitialState(): AppState {
+  const empty = getEmptyState();
   const localDb = localStorage.getItem(LOCAL_STORAGE_KEY);
   if (localDb && localDb !== 'undefined' && localDb !== 'null') {
     try {
       const parsed = JSON.parse(localDb);
       if (parsed) {
-        const seed = getSeedState();
         return {
-          ...seed,
+          ...empty,
           ...parsed,
-          stockItems: parsed.stockItems?.length ? parsed.stockItems : seed.stockItems,
-          stockTransactions: parsed.stockTransactions?.length ? parsed.stockTransactions : seed.stockTransactions,
-          grnRecords: parsed.grnRecords?.length ? parsed.grnRecords : seed.grnRecords,
-          stockIssues: parsed.stockIssues?.length ? parsed.stockIssues : seed.stockIssues,
-          uniformAllocations: parsed.uniformAllocations?.length ? parsed.uniformAllocations : seed.uniformAllocations,
-          machineryAssets: parsed.machineryAssets?.length ? parsed.machineryAssets : seed.machineryAssets,
-          crmLeads: parsed.crmLeads?.length ? parsed.crmLeads : seed.crmLeads,
-          crmRequirements: parsed.crmRequirements?.length ? parsed.crmRequirements : seed.crmRequirements,
-          crmFollowUps: parsed.crmFollowUps?.length ? parsed.crmFollowUps : seed.crmFollowUps,
-          crmActivities: parsed.crmActivities?.length ? parsed.crmActivities : seed.crmActivities,
-          crmVisits: parsed.crmVisits?.length ? parsed.crmVisits : seed.crmVisits,
-          crmMeetings: (parsed.crmMeetings && parsed.crmMeetings.length >= 4) ? parsed.crmMeetings : seed.crmMeetings,
-          crmQuotations: parsed.crmQuotations?.length ? parsed.crmQuotations : seed.crmQuotations,
-          crmDars: parsed.crmDars?.length ? parsed.crmDars : seed.crmDars,
-          crmClientMasters: parsed.crmClientMasters?.length ? parsed.crmClientMasters : seed.crmClientMasters,
-          crmTeamStatuses: parsed.crmTeamStatuses?.length ? parsed.crmTeamStatuses : seed.crmTeamStatuses,
-          crmDiaryTasks: parsed.crmDiaryTasks?.length ? parsed.crmDiaryTasks : seed.crmDiaryTasks,
-          crmWorkflowRules: parsed.crmWorkflowRules?.length ? parsed.crmWorkflowRules : seed.crmWorkflowRules,
-          crmWorkflowLogs: parsed.crmWorkflowLogs?.length ? parsed.crmWorkflowLogs : seed.crmWorkflowLogs,
-          tdPlans: parsed.tdPlans?.length ? parsed.tdPlans : seed.tdPlans,
-          tdTrainers: parsed.tdTrainers?.length ? parsed.tdTrainers : seed.tdTrainers,
-          tdSessions: parsed.tdSessions?.length ? parsed.tdSessions : seed.tdSessions,
-          tdComplianceRadar: parsed.tdComplianceRadar?.length ? parsed.tdComplianceRadar : seed.tdComplianceRadar,
-          itProjects: parsed.itProjects?.length ? parsed.itProjects : seed.itProjects,
-          itTasks: parsed.itTasks?.length ? parsed.itTasks : seed.itTasks,
-          otherInitiatives: parsed.otherInitiatives?.length ? parsed.otherInitiatives : seed.otherInitiatives,
-          meetings: parsed.meetings?.length ? parsed.meetings : seed.meetings,
-          meetingActions: parsed.meetingActions?.length ? parsed.meetingActions : seed.meetingActions,
-          contextFiles: parsed.contextFiles || [],
-          myWorkItems: parsed.myWorkItems?.length ? parsed.myWorkItems : seed.myWorkItems,
-          liveUpdates: parsed.liveUpdates?.length ? parsed.liveUpdates : seed.liveUpdates,
-          governmentTenders: parsed.governmentTenders?.length ? parsed.governmentTenders : seed.governmentTenders,
-          privateTenders: parsed.privateTenders || []
         } as AppState;
       }
     } catch (e) {
@@ -58,9 +25,8 @@ export function getInitialState(): AppState {
     }
   }
 
-  const seed = getSeedState();
-  saveState(seed);
-  return seed;
+  saveState(empty);
+  return empty;
 }
 
 export function saveState(state: AppState) {
