@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { uploadTrainingEvidenceFile } from '../lib/firebaseService';
 import * as XLSX from 'xlsx';
+import { SiteTrainingCalendar2027 } from './SiteTrainingCalendar2027';
+import { SITE_TRAINING_CALENDAR_2027 } from '../data/siteTrainingCalendar2027';
 
 function formatDateIN(value?: string): string {
   if (!value) return '-';
@@ -37,6 +39,7 @@ type TDViewTab =
   | 'radar' 
   | 'planning' 
   | 'calendar' 
+  | 'site_calendar_2027'
   | 'trainers' 
   | 'employee_roster' 
   | 'tasks';
@@ -992,6 +995,7 @@ export default function TrainingView({
           {[
             { id: 'radar', label: 'Compliance & Standards', icon: ShieldAlert, badge: `${tdComplianceRadar.length} Standards` },
             { id: 'calendar', label: 'Live Training Calendar & Board', icon: Calendar, badge: `${filteredSessions.length} Sessions` },
+            { id: 'site_calendar_2027', label: '2027 Site Training Matrix', icon: Building2, badge: `${SITE_TRAINING_CALENDAR_2027.length} Sites` },
             { id: 'planning', label: 'Annual & Unit Plans', icon: Bookmark, badge: `${tdPlans.length} Plans` },
             { id: 'trainers', label: 'Trainer Utilization & Ratings', icon: Users, badge: `${tdTrainers.length} Trainers` },
             { id: 'employee_roster', label: 'Individual Employee Certifications', icon: Award, badge: `${trainings.length} Guards` },
@@ -1023,6 +1027,13 @@ export default function TrainingView({
           })}
         </div>
       </div>
+
+      {/* ------------------------------------------------------------- */}
+      {/* 2027 SITE SPECIFIC TRAINING CALENDAR                          */}
+      {/* ------------------------------------------------------------- */}
+      {activeTab === 'site_calendar_2027' && (
+        <SiteTrainingCalendar2027 />
+      )}
 
       {/* ------------------------------------------------------------- */}
       {/* 1. COMPLIANCE & STATUTORY EXPIRY WATCH                        */}

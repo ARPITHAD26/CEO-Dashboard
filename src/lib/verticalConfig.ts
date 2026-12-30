@@ -98,9 +98,14 @@ export const VERTICAL_CONFIGS: Record<Role, VerticalMetadata> = {
     borderColor: 'border-indigo-500/30',
     badgeClass: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
     views: [
-      { id: 'leads', name: 'Sales Pipeline & Corporate Leads', description: 'Corporate deals, proposal statuses, and win probability' },
-      { id: 'clients', name: 'Enterprise Client Directory', description: 'Account masters and client contracts' },
-      { id: 'tasks', name: 'BD Follow-ups & Tasks', description: 'Client meetings, pitch decks, and RFP filings' }
+      { id: 'crm-dashboard', name: 'President CRM Dashboard', description: 'Executive CRM overview, pipeline metrics, and diary summary' },
+      { id: 'crm-calendar', name: 'Executive Diary & Calendar', description: 'President & BD diary coordination, meeting schedule, and task reminders' },
+      { id: 'crm-leads', name: 'Lead Manager', description: 'Corporate leads, 360° client view, and opportunity tracking' },
+      { id: 'crm-requirements', name: 'Manpower Demands', description: 'Client manpower requirements and deployment requests' },
+      { id: 'crm-followups', name: 'Follow-ups & Actions', description: 'Scheduled client follow-ups, calls, and pending actions' },
+      { id: 'crm-visits-meetings', name: 'Visits & Meetings', description: 'Client site visits, pitch meetings, and visit logs' },
+      { id: 'crm-quotations', name: 'Quotations', description: 'Commercial quotations, pricing proposals, and approvals' },
+      { id: 'crm-dar', name: 'Daily Activity (DAR)', description: 'Daily activity reports and BD team field logs' }
     ]
   },
   'Operations Head': {

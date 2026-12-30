@@ -469,6 +469,23 @@ export async function saveWholeStateToFirestore(state: AppState) {
   }
 }
 
+const DEFAULT_SUB_ROLES: SubRoleDefinition[] = [
+  {
+    id: 'subrole-bd-executive-diary',
+    name: 'Executive Diary & Calendar',
+    parentRole: 'BD Head',
+    description: 'Dedicated access to Executive Diary & Calendar (meetings, reminders, and schedule)',
+    allowedViews: ['crm-calendar'],
+    createdAt: '2026-12-24T00:00:00.000Z'
+  }
+];
+
+function mergeDefaultSubRoles(subRoles: SubRoleDefinition[]): SubRoleDefinition[] {
+  const existingIds = new Set(subRoles.map(sr => sr.id));
+  const missing = DEFAULT_SUB_ROLES.filter(def => !existingIds.has(def.id));
+  return [...subRoles, ...missing];
+}
+
 // Sub-Roles APIs
 export async function fetchSubRoles(): Promise<SubRoleDefinition[]> {
   const engine = await checkDatabaseEngine();
@@ -479,7 +496,7 @@ export async function fetchSubRoles(): Promise<SubRoleDefinition[]> {
       if (res.ok) {
         const json = await res.json();
         if (json.success && Array.isArray(json.data)) {
-          return json.data;
+          return mergeDefaultSubRoles(json.data);
         }
       }
     } catch (err) {
@@ -494,10 +511,10 @@ export async function fetchSubRoles(): Promise<SubRoleDefinition[]> {
     snapshot.forEach((docSnap) => {
       subRoles.push(docSnap.data() as SubRoleDefinition);
     });
-    return subRoles;
+    return mergeDefaultSubRoles(subRoles);
   } catch (error) {
     console.error('Error fetching sub-roles:', error);
-    return [];
+    return DEFAULT_SUB_ROLES;
   }
 }
 
