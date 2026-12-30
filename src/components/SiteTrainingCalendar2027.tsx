@@ -19,6 +19,19 @@ import {
   SiteTrainingCalendarRow,
 } from '../data/siteTrainingCalendar2027';
 
+type DrilldownType =
+  | { kind: 'all_sites'; title: string; rows: SiteTrainingCalendarRow[] }
+  | {
+      kind: 'all_slots';
+      title: string;
+      slots: {
+        row: SiteTrainingCalendarRow;
+        monthLabel: string;
+        date: string;
+        topic: string;
+      }[];
+    };
+
 export function SiteTrainingCalendar2027() {
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'ALL' | 'HC' | 'NHC'>('ALL');
@@ -26,6 +39,7 @@ export function SiteTrainingCalendar2027() {
   const [officerFilter, setOfficerFilter] = useState<string>('ALL');
   const [selectedMonth, setSelectedMonth] = useState<'ALL' | MonthKey>('ALL');
   const [selectedRow, setSelectedRow] = useState<SiteTrainingCalendarRow | null>(null);
+  const [drilldown, setDrilldown] = useState<DrilldownType | null>(null);
 
   const fieldOfficers = useMemo(() => {
     const set = new Set<string>();
@@ -132,49 +146,150 @@ export function SiteTrainingCalendar2027() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+        <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-sky-300 transition">
           <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
             <span>Total Site Schedules</span>
             <Building2 className="w-4 h-4 text-sky-600" />
           </div>
-          <div className="text-2xl font-bold text-slate-900 mt-1">{stats.totalSites}</div>
+          <button
+            type="button"
+            onClick={() =>
+              setDrilldown({
+                kind: 'all_sites',
+                title: `All Site Schedules (${stats.totalSites})`,
+                rows: SITE_TRAINING_CALENDAR_2027,
+              })
+            }
+            className="text-2xl font-bold text-slate-900 hover:text-sky-700 mt-1 cursor-pointer underline decoration-sky-300/70 underline-offset-4 transition"
+            title="Click to view all 47 site schedules"
+          >
+            {stats.totalSites}
+          </button>
           <div className="text-[11px] text-slate-500 mt-1">
             Showing {filteredRows.length} matching sites
           </div>
         </div>
 
-        <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+        <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-emerald-300 transition">
           <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
             <span>Category Split (HC / NHC)</span>
             <Sparkles className="w-4 h-4 text-emerald-600" />
           </div>
-          <div className="text-2xl font-bold text-slate-900 mt-1">
-            {stats.hcCount} <span className="text-sm font-normal text-slate-400">/</span> {stats.nhcCount}
+          <div className="text-2xl font-bold text-slate-900 mt-1 flex items-baseline gap-1.5">
+            <button
+              type="button"
+              onClick={() =>
+                setDrilldown({
+                  kind: 'all_sites',
+                  title: `Healthcare (HC) Sites (${stats.hcCount})`,
+                  rows: SITE_TRAINING_CALENDAR_2027.filter((r) => r.category === 'HC'),
+                })
+              }
+              className="hover:text-emerald-700 cursor-pointer underline decoration-emerald-300/80 underline-offset-4 transition"
+              title="Click to view all Healthcare (HC) sites"
+            >
+              {stats.hcCount}
+            </button>
+            <span className="text-sm font-normal text-slate-400">/</span>
+            <button
+              type="button"
+              onClick={() =>
+                setDrilldown({
+                  kind: 'all_sites',
+                  title: `Non-Healthcare (NHC) Sites (${stats.nhcCount})`,
+                  rows: SITE_TRAINING_CALENDAR_2027.filter((r) => r.category === 'NHC'),
+                })
+              }
+              className="hover:text-sky-700 cursor-pointer underline decoration-sky-300/80 underline-offset-4 transition"
+              title="Click to view all Non-Healthcare (NHC) sites"
+            >
+              {stats.nhcCount}
+            </button>
           </div>
           <div className="text-[11px] text-slate-500 mt-1">
             Healthcare vs Non-Healthcare
           </div>
         </div>
 
-        <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+        <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-indigo-300 transition">
           <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
             <span>Service Type (Sec / HK)</span>
             <ShieldCheck className="w-4 h-4 text-indigo-600" />
           </div>
-          <div className="text-2xl font-bold text-slate-900 mt-1">
-            {stats.securityCount} <span className="text-sm font-normal text-slate-400">/</span> {stats.hkCount}
+          <div className="text-2xl font-bold text-slate-900 mt-1 flex items-baseline gap-1.5">
+            <button
+              type="button"
+              onClick={() =>
+                setDrilldown({
+                  kind: 'all_sites',
+                  title: `Security Service Sites (${stats.securityCount})`,
+                  rows: SITE_TRAINING_CALENDAR_2027.filter((r) => r.serviceType === 'Security'),
+                })
+              }
+              className="hover:text-indigo-700 cursor-pointer underline decoration-indigo-300/80 underline-offset-4 transition"
+              title="Click to view all Security sites"
+            >
+              {stats.securityCount}
+            </button>
+            <span className="text-sm font-normal text-slate-400">/</span>
+            <button
+              type="button"
+              onClick={() =>
+                setDrilldown({
+                  kind: 'all_sites',
+                  title: `Housekeeping (HK) Sites (${stats.hkCount})`,
+                  rows: SITE_TRAINING_CALENDAR_2027.filter((r) => r.serviceType === 'HK'),
+                })
+              }
+              className="hover:text-amber-700 cursor-pointer underline decoration-amber-300/80 underline-offset-4 transition"
+              title="Click to view all Housekeeping (HK) sites"
+            >
+              {stats.hkCount}
+            </button>
           </div>
           <div className="text-[11px] text-slate-500 mt-1">
             Security vs Housekeeping
           </div>
         </div>
 
-        <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+        <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-amber-300 transition">
           <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
             <span>Scheduled Monthly Slots</span>
             <Calendar className="w-4 h-4 text-amber-600" />
           </div>
-          <div className="text-2xl font-bold text-slate-900 mt-1">{stats.totalScheduledSessions}</div>
+          <button
+            type="button"
+            onClick={() => {
+              const slots: {
+                row: SiteTrainingCalendarRow;
+                monthLabel: string;
+                date: string;
+                topic: string;
+              }[] = [];
+              SITE_TRAINING_CALENDAR_2027.forEach((row) => {
+                MONTHS_2027.forEach((m) => {
+                  const entry = row.months[m.key];
+                  if (entry.date) {
+                    slots.push({
+                      row,
+                      monthLabel: `${m.label} 2027`,
+                      date: entry.date,
+                      topic: entry.topic || 'Topic not specified',
+                    });
+                  }
+                });
+              });
+              setDrilldown({
+                kind: 'all_slots',
+                title: `All Scheduled Monthly Slots (${slots.length})`,
+                slots,
+              });
+            }}
+            className="text-2xl font-bold text-slate-900 hover:text-amber-700 mt-1 cursor-pointer underline decoration-amber-300/80 underline-offset-4 transition"
+            title="Click to view all scheduled monthly training slots"
+          >
+            {stats.totalScheduledSessions}
+          </button>
           <div className="text-[11px] text-slate-500 mt-1">
             Across Jan – Dec 2027
           </div>
@@ -388,6 +503,137 @@ export function SiteTrainingCalendar2027() {
           </table>
         </div>
       </div>
+
+      {/* KPI Drill-down Modal */}
+      {drilldown && (
+        <div
+          className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+          onClick={() => setDrilldown(null)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-5xl w-full max-h-[88vh] overflow-hidden shadow-2xl border border-slate-200 flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-gradient-to-r from-sky-900 to-indigo-900 p-5 text-white flex items-center justify-between gap-4">
+              <div>
+                <div className="text-xs text-sky-200 font-semibold uppercase tracking-wider">
+                  2027 Site Training Calendar — Breakdown
+                </div>
+                <h3 className="text-lg font-bold mt-0.5">{drilldown.title}</h3>
+              </div>
+              <button
+                onClick={() => setDrilldown(null)}
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-4 overflow-y-auto">
+              {drilldown.kind === 'all_sites' ? (
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-slate-100 text-slate-700 border-b border-slate-200">
+                      <th className="p-2.5 font-bold">SL NO</th>
+                      <th className="p-2.5 font-bold">Name Of The Site</th>
+                      <th className="p-2.5 font-bold">Category</th>
+                      <th className="p-2.5 font-bold">Service</th>
+                      <th className="p-2.5 font-bold">Trainer Name</th>
+                      <th className="p-2.5 font-bold">Field Officer</th>
+                      <th className="p-2.5 font-bold">Scheduled Months</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {drilldown.rows.map((r) => {
+                      const activeMonths = MONTHS_2027.filter((m) => Boolean(r.months[m.key].date)).length;
+                      return (
+                        <tr
+                          key={r.id}
+                          onClick={() => {
+                            setDrilldown(null);
+                            setSelectedRow(r);
+                          }}
+                          className="hover:bg-sky-50 cursor-pointer transition"
+                        >
+                          <td className="p-2.5 font-mono text-slate-600">{r.slNo}</td>
+                          <td className="p-2.5 font-bold text-slate-900">{r.siteName}</td>
+                          <td className="p-2.5">
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                r.category === 'HC'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : 'bg-sky-100 text-sky-800'
+                              }`}
+                            >
+                              {r.category}
+                            </span>
+                          </td>
+                          <td className="p-2.5">
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                r.serviceType === 'Security'
+                                  ? 'bg-indigo-100 text-indigo-800'
+                                  : 'bg-amber-100 text-amber-800'
+                              }`}
+                            >
+                              {r.serviceType}
+                            </span>
+                          </td>
+                          <td className="p-2.5 text-slate-700">{r.trainerName || '—'}</td>
+                          <td className="p-2.5 text-slate-700">{r.fieldOfficer}</td>
+                          <td className="p-2.5 font-mono font-semibold text-sky-700">
+                            {activeMonths} / 12
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              ) : (
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-slate-100 text-slate-700 border-b border-slate-200">
+                      <th className="p-2.5 font-bold">Site Name</th>
+                      <th className="p-2.5 font-bold">Month</th>
+                      <th className="p-2.5 font-bold">Date(s)</th>
+                      <th className="p-2.5 font-bold">Category / Service</th>
+                      <th className="p-2.5 font-bold">Field Officer</th>
+                      <th className="p-2.5 font-bold">Topic</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {drilldown.slots.map((s, idx) => (
+                      <tr
+                        key={`${s.row.id}-${idx}`}
+                        onClick={() => {
+                          setDrilldown(null);
+                          setSelectedRow(s.row);
+                        }}
+                        className="hover:bg-sky-50 cursor-pointer transition"
+                      >
+                        <td className="p-2.5 font-bold text-slate-900 whitespace-nowrap">
+                          {s.row.siteName}
+                        </td>
+                        <td className="p-2.5 whitespace-nowrap text-slate-700">{s.monthLabel}</td>
+                        <td className="p-2.5 font-mono font-bold text-sky-700 whitespace-nowrap">
+                          {s.date}
+                        </td>
+                        <td className="p-2.5 whitespace-nowrap text-slate-600">
+                          {s.row.category} • {s.row.serviceType}
+                        </td>
+                        <td className="p-2.5 whitespace-nowrap text-slate-700">
+                          {s.row.fieldOfficer}
+                        </td>
+                        <td className="p-2.5 text-slate-600">{s.topic}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Site Detail Modal */}
       {selectedRow && (
