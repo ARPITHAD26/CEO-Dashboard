@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Calendar,
   Search,
@@ -10,6 +10,9 @@ import {
   UserCheck,
   Users,
   Filter,
+  Pencil,
+  Save,
+  RotateCcw,
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import {
@@ -32,26 +35,97 @@ type DrilldownType =
       }[];
     };
 
+const STORAGE_KEY = 'site_training_calendar_2027_v1';
+
 export function SiteTrainingCalendar2027() {
+  const [rows, setRows] = useState<SiteTrainingCalendarRow[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return SITE_TRAINING_CALENDAR_2027;
+  });
+
+  const [hasCustomEdits, setHasCustomEdits] = useState<boolean>(() => {
+    try {
+      return Boolean(localStorage.getItem(STORAGE_KEY));
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    if (hasCustomEdits) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
+      } catch {
+        // ignore storage errors
+      }
+    }
+  }, [rows, hasCustomEdits]);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'ALL' | 'HC' | 'NHC'>('ALL');
   const [serviceFilter, setServiceFilter] = useState<'ALL' | 'Security' | 'HK'>('ALL');
   const [officerFilter, setOfficerFilter] = useState<string>('ALL');
   const [selectedMonth, setSelectedMonth] = useState<'ALL' | MonthKey>('ALL');
   const [selectedRow, setSelectedRow] = useState<SiteTrainingCalendarRow | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editDraft, setEditDraft] = useState<SiteTrainingCalendarRow | null>(null);
   const [drilldown, setDrilldown] = useState<DrilldownType | null>(null);
+
+  const openRowModal = (row: SiteTrainingCalendarRow, startInEditMode = false) => {
+    setSelectedRow(row);
+    if (startInEditMode) {
+      setEditDraft(structuredClone(row));
+      setIsEditing(true);
+    } else {
+      setIsEditing(false);
+      setEditDraft(null);
+    }
+  };
+
+  const closeRowModal = () => {
+    setSelectedRow(null);
+    setIsEditing(false);
+    setEditDraft(null);
+  };
+
+  const handleSaveEdit = () => {
+    if (!editDraft) return;
+    setRows((prev) => prev.map((r) => (r.id === editDraft.id ? editDraft : r)));
+    setHasCustomEdits(true);
+    setSelectedRow(editDraft);
+    setIsEditing(false);
+    setEditDraft(null);
+  };
+
+  const handleResetEdits = () => {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+    setRows(SITE_TRAINING_CALENDAR_2027);
+    setHasCustomEdits(false);
+  };
 
   const fieldOfficers = useMemo(() => {
     const set = new Set<string>();
-    SITE_TRAINING_CALENDAR_2027.forEach((r) => {
+    rows.forEach((r) => {
       if (r.fieldOfficer.trim()) set.add(r.fieldOfficer.trim());
     });
     return Array.from(set).sort();
-  }, []);
+  }, [rows]);
 
   const filteredRows = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return SITE_TRAINING_CALENDAR_2027.filter((row) => {
+    return rows.filter((row) => {
       if (categoryFilter !== 'ALL' && row.category !== categoryFilter) return false;
       if (serviceFilter !== 'ALL' && row.serviceType !== serviceFilter) return false;
       if (officerFilter !== 'ALL' && row.fieldOfficer.trim() !== officerFilter) return false;
@@ -73,19 +147,19 @@ export function SiteTrainingCalendar2027() {
       }
       return true;
     });
-  }, [searchQuery, categoryFilter, serviceFilter, officerFilter, selectedMonth]);
+  }, [rows, searchQuery, categoryFilter, serviceFilter, officerFilter, selectedMonth]);
 
   const stats = useMemo(() => {
-    const totalSites = SITE_TRAINING_CALENDAR_2027.length;
-    const hcCount = SITE_TRAINING_CALENDAR_2027.filter((r) => r.category === 'HC').length;
-    const nhcCount = SITE_TRAINING_CALENDAR_2027.filter((r) => r.category === 'NHC').length;
-    const securityCount = SITE_TRAINING_CALENDAR_2027.filter((r) => r.serviceType === 'Security').length;
-    const hkCount = SITE_TRAINING_CALENDAR_2027.filter((r) => r.serviceType === 'HK').length;
-    const totalScheduledSessions = SITE_TRAINING_CALENDAR_2027.reduce((acc, row) => {
+    const totalSites = rows.length;
+    const hcCount = rows.filter((r) => r.category === 'HC').length;
+    const nhcCount = rows.filter((r) => r.category === 'NHC').length;
+    const securityCount = rows.filter((r) => r.serviceType === 'Security').length;
+    const hkCount = rows.filter((r) => r.serviceType === 'HK').length;
+    const totalScheduledSessions = rows.reduce((acc, row) => {
       return acc + MONTHS_2027.filter((m) => Boolean(row.months[m.key].date)).length;
     }, 0);
     return { totalSites, hcCount, nhcCount, securityCount, hkCount, totalScheduledSessions };
-  }, []);
+  }, [rows]);
 
   const visibleMonths = useMemo(() => {
     if (selectedMonth === 'ALL') return MONTHS_2027;
@@ -378,12 +452,24 @@ export function SiteTrainingCalendar2027() {
 
       {/* Full Matrix Table */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50 gap-3 flex-wrap">
           <div className="text-xs font-bold text-slate-700">
-            Showing {filteredRows.length} of {SITE_TRAINING_CALENDAR_2027.length} Site Schedules
+            Showing {filteredRows.length} of {rows.length} Site Schedules
           </div>
-          <div className="text-[11px] text-slate-500">
-            Click any row to view full 12-month syllabus details
+          <div className="flex items-center gap-3">
+            {hasCustomEdits && (
+              <button
+                onClick={handleResetEdits}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer"
+                title="Restore original 2027 calendar data"
+              >
+                <RotateCcw className="w-3 h-3" />
+                Reset Edits
+              </button>
+            )}
+            <div className="text-[11px] text-slate-500">
+              Click any row to view or edit full 12-month syllabus details
+            </div>
           </div>
         </div>
 
@@ -397,6 +483,7 @@ export function SiteTrainingCalendar2027() {
                 <th className="p-3 font-bold whitespace-nowrap sticky left-14 bg-slate-100 z-10 border-r border-slate-200 min-w-[200px]">
                   Name Of The Site
                 </th>
+                <th className="p-3 font-bold whitespace-nowrap">Actions</th>
                 <th className="p-3 font-bold whitespace-nowrap">Category</th>
                 <th className="p-3 font-bold whitespace-nowrap">Trainer Name</th>
                 <th className="p-3 font-bold whitespace-nowrap">Field Officer</th>
@@ -427,7 +514,7 @@ export function SiteTrainingCalendar2027() {
                 filteredRows.map((row) => (
                   <tr
                     key={row.id}
-                    onClick={() => setSelectedRow(row)}
+                    onClick={() => openRowModal(row, false)}
                     className="hover:bg-sky-50/70 transition cursor-pointer group"
                   >
                     <td className="p-3 font-mono font-semibold text-slate-600 sticky left-0 bg-white group-hover:bg-sky-50/70 z-10 border-r border-slate-200">
@@ -435,6 +522,16 @@ export function SiteTrainingCalendar2027() {
                     </td>
                     <td className="p-3 font-bold text-slate-900 sticky left-14 bg-white group-hover:bg-sky-50/70 z-10 border-r border-slate-200">
                       {row.siteName}
+                    </td>
+                    <td className="p-3 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        onClick={() => openRowModal(row, true)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition cursor-pointer"
+                        title="Edit site training schedule"
+                      >
+                        <Pencil className="w-3 h-3" />
+                        Edit
+                      </button>
                     </td>
                     <td className="p-3 whitespace-nowrap">
                       <span
@@ -635,11 +732,11 @@ export function SiteTrainingCalendar2027() {
         </div>
       )}
 
-      {/* Site Detail Modal */}
+      {/* Site Detail & Edit Modal */}
       {selectedRow && (
         <div
           className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4"
-          onClick={() => setSelectedRow(null)}
+          onClick={closeRowModal}
         >
           <div
             className="bg-white rounded-2xl max-w-4xl w-full max-h-[88vh] overflow-hidden shadow-2xl border border-slate-200 flex flex-col"
@@ -650,55 +747,262 @@ export function SiteTrainingCalendar2027() {
                 <div className="flex items-center gap-2 text-xs text-sky-200 font-semibold">
                   <span>SL NO #{selectedRow.slNo}</span>
                   <span>•</span>
-                  <span>{selectedRow.category}</span>
+                  <span>{isEditing && editDraft ? editDraft.category : selectedRow.category}</span>
                   <span>•</span>
-                  <span>{selectedRow.serviceType}</span>
+                  <span>
+                    {isEditing && editDraft ? editDraft.serviceType : selectedRow.serviceType}
+                  </span>
                 </div>
-                <h3 className="text-xl font-bold mt-1">{selectedRow.siteName}</h3>
+                <h3 className="text-xl font-bold mt-1">
+                  {isEditing && editDraft ? editDraft.siteName : selectedRow.siteName}
+                </h3>
                 <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-sky-100">
                   <span className="inline-flex items-center gap-1.5">
                     <UserCheck className="w-3.5 h-3.5" />
-                    Trainer: {selectedRow.trainerName || 'Unassigned'}
+                    Trainer:{' '}
+                    {(isEditing && editDraft ? editDraft.trainerName : selectedRow.trainerName) ||
+                      'Unassigned'}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <Users className="w-3.5 h-3.5" />
-                    Field Officer: {selectedRow.fieldOfficer}
+                    Field Officer:{' '}
+                    {isEditing && editDraft ? editDraft.fieldOfficer : selectedRow.fieldOfficer}
                   </span>
                 </div>
               </div>
-              <button
-                onClick={() => setSelectedRow(null)}
-                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-2">
+                {!isEditing ? (
+                  <button
+                    onClick={() => {
+                      setEditDraft(structuredClone(selectedRow));
+                      setIsEditing(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold cursor-pointer transition"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    Edit
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      onClick={() => {
+                        setIsEditing(false);
+                        setEditDraft(null);
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold cursor-pointer transition"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={handleSaveEdit}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold cursor-pointer transition shadow-sm"
+                    >
+                      <Save className="w-3.5 h-3.5" />
+                      Save Changes
+                    </button>
+                  </>
+                )}
+                <button
+                  onClick={closeRowModal}
+                  className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
-            <div className="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3">
-              {MONTHS_2027.map((m) => {
-                const entry = selectedRow.months[m.key];
-                return (
-                  <div
-                    key={m.key}
-                    className={`p-3.5 rounded-xl border ${
-                      entry.date
-                        ? 'bg-sky-50/50 border-sky-200'
-                        : 'bg-slate-50 border-slate-200 opacity-60'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-xs font-bold text-slate-800">{m.label} 2027</span>
-                      <span className="font-mono text-[11px] font-bold text-sky-700">
-                        {entry.date || 'Not Scheduled'}
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-600 leading-relaxed">
-                      {entry.topic || (entry.date ? 'Topic not specified in calendar.' : '—')}
-                    </p>
+            {isEditing && editDraft ? (
+              <div className="p-5 overflow-y-auto space-y-5">
+                {/* Site Metadata Form */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      Name Of The Site
+                    </label>
+                    <input
+                      type="text"
+                      value={editDraft.siteName}
+                      onChange={(e) =>
+                        setEditDraft({ ...editDraft, siteName: e.target.value })
+                      }
+                      className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    />
                   </div>
-                );
-              })}
-            </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      Category
+                    </label>
+                    <select
+                      value={editDraft.category}
+                      onChange={(e) =>
+                        setEditDraft({
+                          ...editDraft,
+                          category: e.target.value as 'HC' | 'NHC',
+                        })
+                      }
+                      className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    >
+                      <option value="HC">HC (Healthcare)</option>
+                      <option value="NHC">NHC (Non-Healthcare)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      Type Of Service
+                    </label>
+                    <select
+                      value={editDraft.serviceType}
+                      onChange={(e) =>
+                        setEditDraft({
+                          ...editDraft,
+                          serviceType: e.target.value as 'Security' | 'HK',
+                        })
+                      }
+                      className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    >
+                      <option value="Security">Security</option>
+                      <option value="HK">HK (Housekeeping)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      Trainer Name
+                    </label>
+                    <input
+                      type="text"
+                      value={editDraft.trainerName}
+                      onChange={(e) =>
+                        setEditDraft({ ...editDraft, trainerName: e.target.value })
+                      }
+                      placeholder="Unassigned"
+                      className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      Field Officer
+                    </label>
+                    <input
+                      type="text"
+                      value={editDraft.fieldOfficer}
+                      onChange={(e) =>
+                        setEditDraft({ ...editDraft, fieldOfficer: e.target.value })
+                      }
+                      className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      Complete
+                    </label>
+                    <input
+                      type="text"
+                      value={editDraft.complete}
+                      onChange={(e) =>
+                        setEditDraft({ ...editDraft, complete: e.target.value })
+                      }
+                      placeholder="e.g. Yes / Pending"
+                      className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    />
+                  </div>
+                  <div className="sm:col-span-2 md:col-span-3">
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      Remarks
+                    </label>
+                    <input
+                      type="text"
+                      value={editDraft.remarks}
+                      onChange={(e) =>
+                        setEditDraft({ ...editDraft, remarks: e.target.value })
+                      }
+                      placeholder="Add any remarks..."
+                      className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    />
+                  </div>
+                </div>
+
+                {/* 12-Month Schedule Inputs */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {MONTHS_2027.map((m) => {
+                    const entry = editDraft.months[m.key];
+                    return (
+                      <div
+                        key={m.key}
+                        className="p-3.5 rounded-xl border border-slate-200 bg-white space-y-2"
+                      >
+                        <div className="text-xs font-bold text-slate-800">{m.label} 2027</div>
+                        <div>
+                          <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">
+                            Date(s)
+                          </label>
+                          <input
+                            type="text"
+                            value={entry.date}
+                            onChange={(e) =>
+                              setEditDraft({
+                                ...editDraft,
+                                months: {
+                                  ...editDraft.months,
+                                  [m.key]: { ...entry, date: e.target.value },
+                                },
+                              })
+                            }
+                            placeholder="e.g. 01.01.2027 & 20.01.2027"
+                            className="w-full px-2.5 py-1.5 text-xs font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">
+                            Topic
+                          </label>
+                          <textarea
+                            rows={2}
+                            value={entry.topic}
+                            onChange={(e) =>
+                              setEditDraft({
+                                ...editDraft,
+                                months: {
+                                  ...editDraft.months,
+                                  [m.key]: { ...entry, topic: e.target.value },
+                                },
+                              })
+                            }
+                            placeholder="Training topic..."
+                            className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 resize-none"
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <div className="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3">
+                {MONTHS_2027.map((m) => {
+                  const entry = selectedRow.months[m.key];
+                  return (
+                    <div
+                      key={m.key}
+                      className={`p-3.5 rounded-xl border ${
+                        entry.date
+                          ? 'bg-sky-50/50 border-sky-200'
+                          : 'bg-slate-50 border-slate-200 opacity-60'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-1.5">
+                        <span className="text-xs font-bold text-slate-800">{m.label} 2027</span>
+                        <span className="font-mono text-[11px] font-bold text-sky-700">
+                          {entry.date || 'Not Scheduled'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-600 leading-relaxed">
+                        {entry.topic || (entry.date ? 'Topic not specified in calendar.' : '—')}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       )}
