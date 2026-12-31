@@ -766,6 +766,7 @@ export default function App() {
               currentUserEmail={currentUser.email}
               allowedSubViews={currentUser.role === 'Chief Learning & IT Infrastructure' ? currentUser.allowedSubViews : undefined}
               subRoleName={currentUser.role === 'Chief Learning & IT Infrastructure' ? currentUser.subRoleName : undefined}
+              canEdit={currentUser.role !== 'CEO'}
             />
           )}
 

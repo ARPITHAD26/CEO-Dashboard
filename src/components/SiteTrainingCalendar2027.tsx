@@ -37,7 +37,7 @@ type DrilldownType =
 
 const STORAGE_KEY = 'site_training_calendar_2027_v1';
 
-export function SiteTrainingCalendar2027() {
+export function SiteTrainingCalendar2027({ canEdit = true }: { canEdit?: boolean }) {
   const [rows, setRows] = useState<SiteTrainingCalendarRow[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -81,7 +81,7 @@ export function SiteTrainingCalendar2027() {
 
   const openRowModal = (row: SiteTrainingCalendarRow, startInEditMode = false) => {
     setSelectedRow(row);
-    if (startInEditMode) {
+    if (startInEditMode && canEdit) {
       setEditDraft(structuredClone(row));
       setIsEditing(true);
     } else {
@@ -457,7 +457,7 @@ export function SiteTrainingCalendar2027() {
             Showing {filteredRows.length} of {rows.length} Site Schedules
           </div>
           <div className="flex items-center gap-3">
-            {hasCustomEdits && (
+            {canEdit && hasCustomEdits && (
               <button
                 onClick={handleResetEdits}
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer"
@@ -468,7 +468,9 @@ export function SiteTrainingCalendar2027() {
               </button>
             )}
             <div className="text-[11px] text-slate-500">
-              Click any row to view or edit full 12-month syllabus details
+              {canEdit
+                ? 'Click any row to view or edit full 12-month syllabus details'
+                : 'Click any row to view full 12-month syllabus details'}
             </div>
           </div>
         </div>
@@ -483,7 +485,7 @@ export function SiteTrainingCalendar2027() {
                 <th className="p-3 font-bold whitespace-nowrap sticky left-14 bg-slate-100 z-10 border-r border-slate-200 min-w-[200px]">
                   Name Of The Site
                 </th>
-                <th className="p-3 font-bold whitespace-nowrap">Actions</th>
+                {canEdit && <th className="p-3 font-bold whitespace-nowrap">Actions</th>}
                 <th className="p-3 font-bold whitespace-nowrap">Category</th>
                 <th className="p-3 font-bold whitespace-nowrap">Trainer Name</th>
                 <th className="p-3 font-bold whitespace-nowrap">Field Officer</th>
@@ -523,16 +525,18 @@ export function SiteTrainingCalendar2027() {
                     <td className="p-3 font-bold text-slate-900 sticky left-14 bg-white group-hover:bg-sky-50/70 z-10 border-r border-slate-200">
                       {row.siteName}
                     </td>
-                    <td className="p-3 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                      <button
-                        onClick={() => openRowModal(row, true)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition cursor-pointer"
-                        title="Edit site training schedule"
-                      >
-                        <Pencil className="w-3 h-3" />
-                        Edit
-                      </button>
-                    </td>
+                    {canEdit && (
+                      <td className="p-3 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                        <button
+                          onClick={() => openRowModal(row, true)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition cursor-pointer"
+                          title="Edit site training schedule"
+                        >
+                          <Pencil className="w-3 h-3" />
+                          Edit
+                        </button>
+                      </td>
+                    )}
                     <td className="p-3 whitespace-nowrap">
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -771,7 +775,7 @@ export function SiteTrainingCalendar2027() {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                {!isEditing ? (
+                {canEdit && !isEditing ? (
                   <button
                     onClick={() => {
                       setEditDraft(structuredClone(selectedRow));
@@ -782,7 +786,7 @@ export function SiteTrainingCalendar2027() {
                     <Pencil className="w-3.5 h-3.5" />
                     Edit
                   </button>
-                ) : (
+                ) : canEdit && isEditing ? (
                   <>
                     <button
                       onClick={() => {
@@ -801,7 +805,7 @@ export function SiteTrainingCalendar2027() {
                       Save Changes
                     </button>
                   </>
-                )}
+                ) : null}
                 <button
                   onClick={closeRowModal}
                   className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
