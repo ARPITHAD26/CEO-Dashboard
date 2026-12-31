@@ -33,7 +33,6 @@ interface TrainingViewProps {
   currentUserEmail: string;
   allowedSubViews?: string[];
   subRoleName?: string;
-  canEdit?: boolean;
 }
 
 type TDViewTab = 
@@ -164,8 +163,7 @@ export default function TrainingView({
   onUpdateState, 
   currentUserEmail,
   allowedSubViews,
-  subRoleName,
-  canEdit = true
+  subRoleName 
 }: TrainingViewProps) {
   const [activeTab, setActiveTab] = useState<TDViewTab>('radar');
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -1034,7 +1032,7 @@ export default function TrainingView({
       {/* 2027 SITE SPECIFIC TRAINING CALENDAR                          */}
       {/* ------------------------------------------------------------- */}
       {activeTab === 'site_calendar_2027' && (
-        <SiteTrainingCalendar2027 canEdit={canEdit} />
+        <SiteTrainingCalendar2027 />
       )}
 
       {/* ------------------------------------------------------------- */}
